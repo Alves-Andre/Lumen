@@ -197,7 +197,7 @@ void main() {
     await a.service.sync(_otherUser);
     expect(await a.db.readingDao.getAllReadDates(), isEmpty, reason: 'dados de outra conta não vêm junto');
     // A Bíblia permanece.
-    expect(await a.db.bibleDao.getChapter(BibleTranslation.arc, 45, 8), hasLength(3));
+    expect(await a.db.bibleDao.getChapter(BibleTranslation.blivre, 45, 8), hasLength(3));
   });
 
   test('sair da conta limpa o aparelho e o estado da sincronização', () async {

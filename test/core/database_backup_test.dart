@@ -49,21 +49,21 @@ void main() {
     expect(await db.readingDao.getAllReadDates(), hasLength(1));
   });
 
-  test('ARC e NVI convivem; recitativo usa sempre a ARC', () async {
+  test('Bíblia Livre e KJV convivem; recitativo usa sempre a principal', () async {
     await db.batch((b) => b.insertAll(db.verses, [
           for (var v = 1; v <= 4; v++)
             VersesCompanion(
-              translation: const Value(BibleTranslation.nvi),
+              translation: const Value(BibleTranslation.kjv),
               bookId: const Value(45),
               chapter: const Value(8),
               verse: Value(v),
-              verseText: Value('NVI $v.'),
+              verseText: Value('KJV $v.'),
             ),
         ]));
-    expect(await db.bibleDao.isSeeded(BibleTranslation.nvi), isFalse); // livros incompletos neste teste
-    expect((await db.bibleDao.getChapter(BibleTranslation.arc, 45, 8)).length, 3);
-    expect((await db.bibleDao.getChapter(BibleTranslation.nvi, 45, 8)).length, 4);
-    expect(await db.bibleDao.getPassageText(BibleTranslation.nvi, 45, 8, 1), 'NVI 1.');
+    expect(await db.bibleDao.isSeeded(BibleTranslation.kjv), isFalse); // livros incompletos neste teste
+    expect((await db.bibleDao.getChapter(BibleTranslation.blivre, 45, 8)).length, 3);
+    expect((await db.bibleDao.getChapter(BibleTranslation.kjv, 45, 8)).length, 4);
+    expect(await db.bibleDao.getPassageText(BibleTranslation.kjv, 45, 8, 1), 'KJV 1.');
     final id = await db.recitativesDao.createRecitative(
       bookId: 45,
       chapter: 8,
@@ -76,14 +76,14 @@ void main() {
   test('busca ignora acentos e maiúsculas, aceita prefixo e filtra a versão', () async {
     await db.batch((b) => b.insertAll(db.verses, [
           VersesCompanion(
-            translation: const Value(BibleTranslation.arc),
+            translation: const Value(BibleTranslation.blivre),
             bookId: const Value(45),
             chapter: const Value(9),
             verse: const Value(1),
             verseText: const Value('O justo viverá da fé; o SENHOR é o meu pastor.'),
           ),
           VersesCompanion(
-            translation: const Value(BibleTranslation.nvi),
+            translation: const Value(BibleTranslation.kjv),
             bookId: const Value(45),
             chapter: const Value(9),
             verse: const Value(1),
@@ -92,17 +92,17 @@ void main() {
         ]));
     await db.rebuildSearchIndex();
 
-    final fe = await db.bibleDao.search(BibleTranslation.arc, 'FE');
+    final fe = await db.bibleDao.search(BibleTranslation.blivre, 'FE');
     expect(fe.total, 1);
     expect(fe.hits.single.reference, 'Romanos 9:1');
     expect(fe.hits.single.highlighted, contains('${SearchHit.markStart}fé${SearchHit.markEnd}'));
 
-    expect((await db.bibleDao.search(BibleTranslation.arc, 'senhor pastor')).total, 1);
-    expect((await db.bibleDao.search(BibleTranslation.arc, 'past')).total, 1); // prefixo
-    expect((await db.bibleDao.search(BibleTranslation.arc, 'senhor ovelha')).total, 0); // todas as palavras
-    expect((await db.bibleDao.search(BibleTranslation.nvi, 'pela')).total, 1);
-    expect((await db.bibleDao.search(BibleTranslation.arc, 'pela')).total, 0);
-    expect((await db.bibleDao.search(BibleTranslation.arc, '  "*)( ')).total, 0); // só pontuação
+    expect((await db.bibleDao.search(BibleTranslation.blivre, 'senhor pastor')).total, 1);
+    expect((await db.bibleDao.search(BibleTranslation.blivre, 'past')).total, 1); // prefixo
+    expect((await db.bibleDao.search(BibleTranslation.blivre, 'senhor ovelha')).total, 0); // todas as palavras
+    expect((await db.bibleDao.search(BibleTranslation.kjv, 'pela')).total, 1);
+    expect((await db.bibleDao.search(BibleTranslation.blivre, 'pela')).total, 0);
+    expect((await db.bibleDao.search(BibleTranslation.blivre, '  "*)( ')).total, 0); // só pontuação
   });
 
   test('inscrição em plano: iniciar outro encerra o anterior', () async {
@@ -121,7 +121,7 @@ void main() {
     expect(await db.readingDao.getChaptersReadSince(DateTime(2026, 11, 3)), {(bookId: 45, chapter: 9)});
   });
 
-  test('recitativo puxa o texto da ARC automaticamente', () async {
+  test('recitativo puxa o texto da tradução principal automaticamente', () async {
     final id = await db.recitativesDao.createRecitative(
       bookId: 45,
       chapter: 8,
