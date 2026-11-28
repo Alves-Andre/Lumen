@@ -383,7 +383,7 @@ class $VersesTable extends Verses with TableInfo<$VersesTable, Verse> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('arc'),
+    defaultValue: const Constant('blivre'),
   ).withConverter<BibleTranslation>($VersesTable.$convertertranslation);
   static const VerificationMeta _bookIdMeta = const VerificationMeta('bookId');
   @override

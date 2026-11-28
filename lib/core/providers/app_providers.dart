@@ -19,7 +19,7 @@ SettingsDao settingsDao(Ref ref) => ref.watch(appDatabaseProvider).settingsDao;
 Stream<AppSettings> appSettings(Ref ref) => ref.watch(settingsDaoProvider).watchAll().map(AppSettings.fromMap);
 
 /// Tradução principal, usada nos recitativos: a escolhida nas Configurações,
-/// senão a ARC, senão a primeira instalada.
+/// senão a Bíblia Livre, senão a primeira instalada.
 @Riverpod(keepAlive: true)
 BibleTranslation primaryTranslation(Ref ref) {
   final chosen = ref.watch(appSettingsProvider.select((s) => s.value?.primaryTranslationCode));

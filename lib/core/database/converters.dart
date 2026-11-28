@@ -32,7 +32,7 @@ class BibleTranslationConverter extends TypeConverter<BibleTranslation, String>
 
   @override
   BibleTranslation fromSql(String fromDb) =>
-      BibleTranslation.stored(code: fromDb, abbrev: fromDb.replaceFirst('u-', '').toUpperCase(), fullName: fromDb);
+      BibleTranslation.stored(code: fromDb, abbrev: fromDb.toUpperCase(), fullName: fromDb);
 
   @override
   String toSql(BibleTranslation value) => value.code;

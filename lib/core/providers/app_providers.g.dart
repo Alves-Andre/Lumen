@@ -90,13 +90,13 @@ final class AppSettingsProvider
 String _$appSettingsHash() => r'3956d057d426f5b22cc4056ab0260a8a123cff95';
 
 /// Tradução principal, usada nos recitativos: a escolhida nas Configurações,
-/// senão a ARC, senão a primeira instalada.
+/// senão a Bíblia Livre, senão a primeira instalada.
 
 @ProviderFor(primaryTranslation)
 final primaryTranslationProvider = PrimaryTranslationProvider._();
 
 /// Tradução principal, usada nos recitativos: a escolhida nas Configurações,
-/// senão a ARC, senão a primeira instalada.
+/// senão a Bíblia Livre, senão a primeira instalada.
 
 final class PrimaryTranslationProvider
     extends
@@ -107,7 +107,7 @@ final class PrimaryTranslationProvider
         >
     with $Provider<BibleTranslation> {
   /// Tradução principal, usada nos recitativos: a escolhida nas Configurações,
-  /// senão a ARC, senão a primeira instalada.
+  /// senão a Bíblia Livre, senão a primeira instalada.
   PrimaryTranslationProvider._()
     : super(
         from: null,

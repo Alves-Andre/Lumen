@@ -19,19 +19,19 @@ class Books extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Texto bíblico, uma linha por versículo e por versão (ARC, NVI…).
+/// Texto bíblico, uma linha por versículo e por tradução (BLIVRE, KJV…).
 ///
 /// O índice único (translation, book_id, chapter, verse) também atende às
 /// consultas por (translation, book_id, chapter), pois o SQLite usa o prefixo de
 /// um índice composto — ler um capítulo inteiro é um range scan nesse índice.
 /// As versões não são casadas versículo a versículo: a numeração difere em
-/// alguns capítulos (ex.: Ap 12 tem 17 versículos na ARC e 18 na NVI).
+/// alguns capítulos (ex.: Jonas 1 tem 17 versículos na KJV e 16 na RV1909).
 @DataClassName('Verse')
 @TableIndex(name: 'idx_verses_ref', columns: {#translation, #bookId, #chapter, #verse}, unique: true)
 class Verses extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get translation =>
-      text().map(const BibleTranslationConverter()).withDefault(const Constant('arc'))();
+      text().map(const BibleTranslationConverter()).withDefault(const Constant('blivre'))();
   IntColumn get bookId => integer().references(Books, #id)();
   IntColumn get chapter => integer()();
   IntColumn get verse => integer()();
@@ -64,8 +64,8 @@ const Uuid _uuid = Uuid();
 String newId() => _uuid.v4();
 
 /// Traduções com texto instalado no aparelho (só local, não sincroniza: cada
-/// aparelho importa os próprios arquivos). Guarda sigla e nome porque as
-/// traduções personalizadas não estão no catálogo do app.
+/// aparelho instala as que quiser a partir dos arquivos embarcados). Guarda
+/// sigla e nome para exibir mesmo códigos que saíram do catálogo.
 @DataClassName('InstalledTranslation')
 class InstalledTranslations extends Table {
   TextColumn get code => text()();

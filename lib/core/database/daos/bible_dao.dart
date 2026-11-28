@@ -13,8 +13,7 @@ class BibleDao extends DatabaseAccessor<AppDatabase> with _$BibleDaoMixin {
 
   // ---------------------------------------------------------- Traduções
 
-  /// Traduções instaladas: as do catálogo na ordem do catálogo, depois as
-  /// personalizadas na ordem de importação.
+  /// Traduções instaladas, na ordem do catálogo.
   Future<List<BibleTranslation>> getInstalled() async => _sorted(await select(installedTranslations).get());
 
   Stream<List<BibleTranslation>> watchInstalled() => select(installedTranslations).watch().map(_sorted);
@@ -23,7 +22,7 @@ class BibleDao extends DatabaseAccessor<AppDatabase> with _$BibleDaoMixin {
       await (select(installedTranslations)..where((t) => t.code.equals(code))).getSingleOrNull() != null;
 
   /// Tradução principal (usada nos recitativos): a escolhida nas
-  /// Configurações, senão a ARC, senão a primeira instalada.
+  /// Configurações, senão a Bíblia Livre, senão a primeira instalada.
   Future<BibleTranslation?> resolvePrimary() async => BibleTranslation.pickPrimary(
         await getInstalled(),
         await attachedDatabase.settingsDao.getValue(AppSettings.kPrimaryTranslation),

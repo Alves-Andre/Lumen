@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import '../../constants/bible_constants.dart';
-import '../../files/pick_file.dart';
 import '../../settings/app_settings.dart';
 import '../app_database.dart';
 
@@ -36,35 +36,34 @@ class SeedBook {
   final List<List<String>> chapters;
 }
 
-/// Importa os textos bíblicos escolhidos pelo usuário.
+/// Instala os textos bíblicos embarcados no app (só traduções livres: veja
+/// [BibleTranslation.catalog]).
 ///
-/// O app não embarca nenhuma Bíblia (os textos têm direitos autorais): na
-/// primeira abertura o usuário seleciona o arquivo `.json` de cada versão.
-/// Cada importação roda numa única transação — ou a versão entra inteira, ou
-/// nada muda — e termina reconstruindo o índice de busca.
+/// Cada instalação roda numa única transação — ou a tradução entra inteira,
+/// ou nada muda — e termina reconstruindo o índice de busca.
 class BibleSeedService {
-  BibleSeedService(this._db);
+  BibleSeedService(this._db, {AssetBundle? bundle}) : _bundle = bundle ?? rootBundle;
 
   final AppDatabase _db;
+  final AssetBundle _bundle;
 
-  /// Abre o seletor de arquivos e importa [translation]. Retorna `false` se o
-  /// usuário cancelar. [replace] apaga antes o texto já instalado dessa versão.
-  Future<bool> pickAndImport(
-    BibleTranslation translation, {
-    bool replace = false,
-    void Function(double progress)? onProgress,
-  }) async {
-    final file = await pickFile(dialogTitle: 'Selecione o arquivo da ${translation.abbrev} (.json)');
-    if (file == null) return false;
-    final bytes = file.bytes;
+  /// Instala [translation] a partir do arquivo embarcado ([BibleTranslation.assetPath]).
+  /// Na web o arquivo é baixado do próprio site na primeira vez e fica em cache.
+  Future<void> installBundled(BibleTranslation translation, {void Function(double progress)? onProgress}) async {
+    if (!translation.isBundled) {
+      throw BibleSeedException('A ${translation.abbrev} não está disponível no app.');
+    }
+    if (await _db.bibleDao.isInstalled(translation.code)) return;
     final String raw;
     try {
-      raw = utf8.decode(bytes);
-    } on FormatException {
-      throw const BibleSeedException('O arquivo não está em UTF-8. Baixe novamente o .json indicado no README.');
+      raw = await _bundle.loadString(translation.assetPath, cache: false);
+    } on Object {
+      // Arquivo ausente vira FlutterError; falha de rede na web, exceção.
+      throw BibleSeedException(
+        'Não foi possível carregar o texto da ${translation.abbrev}. Verifique a internet e tente de novo.',
+      );
     }
-    await importJson(translation, raw, replace: replace, onProgress: onProgress);
-    return true;
+    await importJson(translation, raw, onProgress: onProgress);
   }
 
   /// Valida e grava [raw] como [translation].
