@@ -22,32 +22,32 @@
 > Serve para celulares Android 7.0 ou mais novos, de 64 bits (praticamente todos os aparelhos de 2017 em diante).
 > Para atualizar, instale o APK novo por cima do antigo: seus dados são mantidos.
 
-## Primeiro uso: importar a Bíblia
+## Traduções da Bíblia
 
-Por respeito aos direitos autorais das traduções, **o Lumen não vem com o texto bíblico**. Na primeira abertura, ele pede que você escolha uma tradução e importe o arquivo dela. Isso é feito **uma única vez**; depois, tudo funciona sem internet.
+O Lumen traz **apenas traduções livres**, de domínio público ou com licença aberta, já dentro do app. Na primeira abertura, a **Bíblia Livre** é instalada automaticamente em alguns segundos. Depois disso, tudo funciona sem internet. No site, o texto é baixado do próprio site nessa primeira vez e fica guardado no navegador.
 
-1. Na tela de boas-vindas, escolha a tradução. A **ARC** vem sugerida, por ser a usada nos cultos da CCB e nos recitativos.
-2. Baixe o arquivo pelo link que o app mostra (botão **Copiar link**). No celular, abra o link, toque nos três pontinhos do navegador e escolha **Baixar**; o arquivo vai para a pasta *Downloads*, ou para o app *Arquivos* no iPhone.
-3. Toque em **Selecionar arquivo** e escolha o `.json` baixado. Aguarde alguns segundos enquanto o app importa e prepara a busca.
+| Tradução | Idioma | Licença |
+|---|---|---|
+| **BLIVRE**: Bíblia Livre (atualizada a partir de Almeida 1819, Textus Receptus) | Português | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). © 2018 Diego Santos, Mario Sérgio e Marco Teles |
+| **KJV**: King James Version (texto de 1769) | Inglês | Domínio público |
+| **RV1909**: Reina-Valera 1909 | Espanhol | Domínio público |
 
-| Tradução | Arquivo |
-|---|---|
-| ARC: Almeida Revista e Corrigida | [arc.json](https://raw.githubusercontent.com/MaatheusGois/bible/main/versions/pt-br/arc.json) |
-| ACF: Almeida Corrigida Fiel | [acf.json](https://raw.githubusercontent.com/MaatheusGois/bible/main/versions/pt-br/acf.json) |
-| AA: Almeida Revisada Imprensa Bíblica | [aa.json](https://raw.githubusercontent.com/MaatheusGois/bible/main/versions/pt-br/aa.json) |
-| NVI: Nova Versão Internacional | [nvi.json](https://raw.githubusercontent.com/MaatheusGois/bible/main/versions/pt-br/nvi.json) |
-| KJA: King James Atualizada | [kja.json](https://raw.githubusercontent.com/MaatheusGois/bible/main/versions/pt-br/kja.json) |
-| ARA, NAA, NVT, NTLH | Arquivo próprio, no mesmo formato (não estão no repositório de origem) |
-| Outra tradução | **Importar outra tradução**, informando a sigla e o nome |
+Os textos vêm do [eBible.org](https://ebible.org/Scriptures/) (`porbr2018`, `eng-kjv` e `spaRV1909`).
 
-Para adicionar, trocar ou remover traduções depois, use **Configurações → Traduções da Bíblia**. Nessa tela você escolhe a tradução de **leitura**, que também pode ser trocada no topo do leitor, e a **principal**, usada no texto dos novos recitativos (por padrão, a ARC). Substituir ou remover uma tradução não afeta leituras, anotações nem recitativos.
+Em **Configurações → Traduções da Bíblia** é possível:
+- instalar as outras traduções com um toque;
+- escolher a tradução de **leitura**, que também pode ser trocada no topo do leitor;
+- escolher a **principal**, usada no texto dos novos recitativos (por padrão, a Bíblia Livre);
+- remover traduções que você não usa.
 
-O arquivo precisa ter os 66 livros com a contagem de capítulos tradicional. Se algum livro vier com capítulos a mais ou a menos, o app recusa e diz qual livro está com defeito.
+Remover uma tradução não afeta leituras, anotações nem recitativos. A mesma tela mostra os créditos exigidos pelas licenças.
+
+> **Atualizando de versões até a 1.2:** essas versões importavam arquivos `.json` de outras traduções (ARC, NVI, NTLH…), protegidas por direitos autorais. A atualização remove esses textos do aparelho e instala a Bíblia Livre. Leituras, anotações, recitativos (que guardam o próprio texto) e o resto dos dados continuam intactos.
 
 ## Funcionalidades
 
 **Bíblia**
-- Várias traduções (ARC, ARA, ACF, AA, NAA, NVI, NVT, NTLH, KJA ou qualquer outra importada), com troca rápida no leitor.
+- Bíblia Livre (português), King James Version (inglês) e Reina-Valera 1909 (espanhol), embarcadas no app e com troca rápida no leitor.
 - Leitura com ajuste de fonte e temas Claro, Sépia, Escuro ou Automático.
 - Busca por palavras que ignora acentos e maiúsculas e aceita palavras incompletas ("past" encontra "pastores"); o resultado abre o capítulo no versículo.
 - Tocar num versículo: copiar, criar nota devocional ou salvar como recitativo.
@@ -61,7 +61,7 @@ O arquivo precisa ter os 66 livros com a contagem de capítulos tradicional. Se 
 - Planos de leitura opcionais: Bíblia em 1 ou 2 anos, Novo Testamento em 90 dias, Evangelhos em 30 dias, Salmos e Provérbios em 31 dias.
 
 **Recitativos (Culto de Jovens e Menores)**
-- Cadastro com o texto da ARC preenchido automaticamente, data do culto, comum congregação e observações.
+- Cadastro com o texto da tradução principal preenchido automaticamente, data do culto, comum congregação e observações.
 - Modo treino em 3 níveis, com palavras ocultas reveladas ao toque.
 - Lembranças "Há N anos, neste dia, você recitou…".
 
@@ -113,7 +113,7 @@ Publique a pasta `build/web` (GitHub Pages, Netlify, Vercel…). No iPhone, abra
 lib/
 ├── app/                 # MaterialApp, abas e portão de inicialização (login, perfil, Bíblia)
 ├── core/
-│   ├── database/        # Tabelas Drift, DAOs, conexão nativa/web, importação das Bíblias, migrações
+│   ├── database/        # Tabelas Drift, DAOs, conexão nativa/web, instalação das Bíblias, migrações
 │   ├── backup/          # Exportar/importar JSON
 │   ├── cloud/           # Chaves e inicialização do Supabase
 │   ├── notifications/   # Lembretes locais
@@ -142,7 +142,6 @@ A lógica de regras (ofensiva com escudos, projeção, planos, lembranças e mem
 ### Pré-requisitos
 - Flutter 3.50+ (`flutter doctor` sem erros para Android)
 - Android SDK com a plataforma 37 e JDK 17
-- O arquivo `arc.json` para importar no primeiro uso (veja abaixo)
 
 ### Passos
 
@@ -156,17 +155,18 @@ flutter run --dart-define-from-file=supabase.json  # com login e sincronização
 
 Os arquivos `*.g.dart` estão versionados; só é preciso rodar o `build_runner` depois de mudar tabelas ou providers.
 
-### Textos bíblicos no desenvolvimento
+### Textos bíblicos
 
-O app não empacota nenhuma Bíblia (`assets/bible_*.json` está no `.gitignore`); em desenvolvimento, importe pelo próprio app como no primeiro uso. No emulador, envie o arquivo para a pasta Downloads antes:
+Os arquivos `assets/bibles/<código>.json` (uma lista de 66 livros com `name` e `chapters`) são gerados a partir dos arquivos VPL do eBible.org:
 
 ```bash
-adb push arc.json /sdcard/Download/arc.json
+# baixe e descompacte porbr2018_vpl.zip, eng-kjv_vpl.zip e spaRV1909_vpl.zip numa pasta
+dart run tool/make_bibles.dart <pasta>
 ```
 
-Formatos aceitos: uma lista de livros em ordem canônica (`[{"name", "chapters": [["v1", "v2"], …], "abbrev"?, "id"?}]`) ou um objeto `{"books": [...]}` (ver [docs/bible_arc.sample.json](docs/bible_arc.sample.json)). A importação exige os 66 livros e os 1.189 capítulos, sem versículos vazios; sem `abbrev`, o app usa as abreviações canônicas.
+O script ignora os livros apócrifos do arquivo da KJV. Ele também tira os colchetes de palavras acrescentadas pelo tradutor e o `¶` de parágrafo. Por fim, remove os versículos vazios no fim de capítulo da RV1909, que aparecem por diferença de numeração: o texto está no capítulo seguinte. Os testes instalam os três arquivos e conferem os 66 livros e os 1.189 capítulos.
 
-> **Direitos autorais:** a ARC pertence à Sociedade Bíblica do Brasil e a NVI à Biblica. Por isso nem o repositório nem o APK contêm os textos — cada usuário obtém e importa o próprio arquivo. A licença do repositório de origem cobre a organização dos dados, não os textos.
+> **Direitos autorais:** só entram no app traduções de domínio público ou com licença livre. ARC, ARA, NAA, NTLH, NVI e outras pertencem às editoras (SBB, Biblica…) e só podem ser adicionadas com autorização. A Bíblia Livre exige crédito, mostrado em **Configurações → Traduções da Bíblia**.
 
 ## Gerar o APK
 
@@ -176,7 +176,7 @@ flutter build apk --release --split-per-abi
 
 O arquivo para celulares atuais é `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`. Para publicar uma nova versão para download, suba o `version` no `pubspec.yaml`, copie esse arquivo para `apk/Lumen-<versão>-android.apk` e atualize o link no início deste README.
 
-Antes de copiar, confirme que nenhum texto bíblico foi empacotado (o APK não deve conter `bible_*.json`). APKs locais feitos com Bíblias embutidas ficam em `/dist`, que é ignorado pelo git.
+O APK contém apenas as traduções livres de `assets/bibles/`. Os arquivos antigos `assets/bible_*.json`, de traduções protegidas e usados só no desenvolvimento, continuam no `.gitignore` e fora do `pubspec.yaml`.
 
 **No Windows**, se o Gradle falhar com `Unable to establish loopback connection`, use uma pasta temporária com caminho curto:
 
@@ -195,13 +195,13 @@ dart run flutter_launcher_icons
 
 ## Banco de dados
 
-Schema Drift na versão 6, com migrações automáticas a partir da 1. Tabelas: `books`, `verses` (uma linha por versículo e tradução), `installed_translations` (traduções importadas neste aparelho; não sincroniza), `verses_fts` (índice de busca), `reading_cycles`, `reading_logs`, `recitatives`, `prayer_requests`, `verse_notes`, `plan_enrollments`, `user_profiles` e `app_settings_entries`.
+Schema Drift na versão 7, com migrações automáticas a partir da 1. A v7 remove os textos de traduções que não são livres. Tabelas: `books`, `verses` (uma linha por versículo e tradução), `installed_translations` (traduções instaladas neste aparelho; não sincroniza), `verses_fts` (índice de busca), `reading_cycles`, `reading_logs`, `recitatives`, `prayer_requests`, `verse_notes`, `plan_enrollments`, `user_profiles` e `app_settings_entries`.
 
 Na v5 as tabelas do usuário passaram a usar `id` UUID e ganharam `updated_at`, `is_synced` e `deleted_at` (exclusão lógica). A migração converte os dados existentes e os deixa pendentes para subir à nuvem no primeiro login. Consultas de leitura sempre filtram `deleted_at IS NULL`.
 
 Notas para quem for mexer:
 - Providers que retornam classes geradas pelo Drift (`Book`, `Verse`…) são escritos à mão, sem `@riverpod`, porque o `riverpod_generator` não enxerga tipos de arquivos `part` do Drift (ver `build.yaml`).
-- Os recitativos guardam o texto da tradução principal (ARC por padrão) no momento do cadastro, independentemente da tradução de leitura.
+- Os recitativos guardam o texto da tradução principal (Bíblia Livre por padrão) no momento do cadastro, independentemente da tradução de leitura.
 - O backup usa o formato `devocional-backup` (nome anterior do app); não mude, para manter compatibilidade. A versão 2 do backup usa UUID; backups v1 (ids inteiros) são convertidos na importação.
 - Chaves `sync.*` em `app_settings_entries` são estado da sincronização deste aparelho e ficam fora do backup.
 
@@ -209,7 +209,7 @@ Notas para quem for mexer:
 
 - [ ] Trocar o `applicationId` (`com.example.devocional`) em `android/app/build.gradle.kts`. Mudar depois de instalado cria outro app, então os usuários precisam restaurar o backup.
 - [ ] Configurar uma chave de assinatura de release (hoje o release usa a chave de depuração).
-- [ ] Se um dia o app embutir os textos bíblicos (ou for para as lojas), obter licenças da SBB (ARC) e da Biblica (NVI).
+- [ ] Licença de uso não comercial da SBB para incluir ARC/NAA/NTLH (pedido em andamento).
 - [ ] iOS: compilar num Mac com Xcode e criar a extensão do widget (WidgetKit).
 - [ ] Política de privacidade: obrigatória nas lojas e recomendada agora que o app coleta nome, idade e igreja.
 - [ ] Para login com Google nativo no Android (sem abrir o navegador), seria preciso um cliente OAuth Android com o SHA-1 da chave de assinatura; hoje o login usa o fluxo web do Supabase, que dispensa isso.
