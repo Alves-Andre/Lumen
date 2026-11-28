@@ -57,8 +57,8 @@ class AppSettings {
   /// Código da tradução escolhida para a leitura (`null`: a principal).
   final String? translationCode;
 
-  /// Código da tradução principal, usada nos recitativos (`null`: ARC, se
-  /// instalada, senão a primeira instalada).
+  /// Código da tradução principal, usada nos recitativos (`null`: Bíblia
+  /// Livre, se instalada, senão a primeira instalada).
   final String? primaryTranslationCode;
   final double readerFontSize;
   final ReaderTheme readerTheme;

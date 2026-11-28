@@ -51,6 +51,7 @@ void main() {
       }
       raw.execute("INSERT INTO books VALUES (45, 'Romanos', 'Rm', 'NT', 16)");
       raw.execute("INSERT INTO verses (book_id, chapter, verse, text) VALUES (45, 8, 1, 'Verso 1.')");
+      raw.execute("INSERT INTO verses (translation, book_id, chapter, verse, text) VALUES ('kjv', 45, 8, 1, 'Verse 1.')");
       raw.execute('INSERT INTO reading_cycles VALUES (1, ${_s(DateTime(2025, 1, 1))}, ${_s(DateTime(2025, 12, 31))})');
       raw.execute('INSERT INTO reading_cycles VALUES (2, ${_s(DateTime(2026, 1, 1))}, NULL)');
       raw.execute("INSERT INTO reading_logs VALUES (1, 45, 1, ${_s(DateTime(2025, 6, 1))}, 'app', 1)");
@@ -63,6 +64,8 @@ void main() {
       raw.execute("INSERT INTO verse_notes VALUES (1, 45, 8, 1, 'Nenhuma condenação', ${_s(DateTime(2026, 11, 1))})");
       raw.execute("INSERT INTO plan_enrollments VALUES (1, 'nt-90-dias', ${_s(DateTime(2026, 11, 1))}, NULL, 0)");
       raw.execute("INSERT INTO app_settings_entries VALUES ('user_name', 'André')");
+      raw.execute("INSERT INTO app_settings_entries VALUES ('bible_translation', 'arc')");
+      raw.execute("INSERT INTO app_settings_entries VALUES ('primary_translation', 'kjv')");
       raw.execute('PRAGMA user_version = 4');
     }));
     addTearDown(db.close);
@@ -87,15 +90,19 @@ void main() {
     expect((await db.notesDao.watchAll().first).single.reference, 'Romanos 8:1');
     expect((await db.plansDao.watchActive().first)!.planId, 'nt-90-dias');
     expect(await db.settingsDao.getValue('user_name'), 'André');
-    // v6: as traduções que já tinham texto passam a constar como instaladas.
-    expect(await db.bibleDao.getInstalled(), [BibleTranslation.arc]);
+    // v6 registra as traduções com texto; v7 remove as que não são livres (a ARC importada).
+    expect(await db.bibleDao.getInstalled(), [BibleTranslation.kjv]);
+    expect(await db.bibleDao.getChapter(const BibleTranslation(code: 'arc', abbrev: 'ARC', fullName: 'ARC'), 45, 8), isEmpty);
+    expect((await db.bibleDao.getChapter(BibleTranslation.kjv, 45, 8)).single.verseText, 'Verse 1.');
+    expect(await db.settingsDao.getValue('bible_translation'), isNull, reason: 'apontava para a ARC removida');
+    expect(await db.settingsDao.getValue('primary_translation'), 'kjv');
 
     // Tudo fica pendente para subir à nuvem no primeiro login (2 ciclos + 3 leituras + 1 + 1 + 1 + 1).
     expect(await db.syncDao.countPending(), 9);
     // Novas escritas funcionam no esquema novo.
     expect(await db.readingDao.logChapter(bookId: 45, chapter: 10, readAt: DateTime(2026, 11, 3)), isTrue);
-    expect(await db.bibleDao.search(BibleTranslation.arc, 'verso').then((r) => r.total), 0,
-        reason: 'índice de busca intacto (vazio: não foi reconstruído neste banco de teste)');
+    expect(await db.bibleDao.search(BibleTranslation.kjv, 'verse').then((r) => r.total), 1,
+        reason: 'índice de busca reconstruído após remover os textos não livres');
   });
 
   test('backup v1 (ids inteiros) é importado no formato novo', () async {

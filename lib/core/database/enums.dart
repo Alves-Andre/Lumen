@@ -1,82 +1,64 @@
 import 'package:flutter/foundation.dart' show immutable;
 
-/// Tradução da Bíblia. O texto nunca é empacotado com o app: o usuário importa
-/// o `.json` de cada tradução. Persistida pelo [code] (`'arc'`, `'nvi'`,
-/// `'u-minha-traducao'`…) em `verses.translation` e nas preferências.
-///
-/// As do [catalog] têm nome conhecido; as que têm [sourceFileName] também têm
-/// link de download no repositório indicado em `BibleConstants.biblesSourcePage`.
-/// Qualquer outra pode ser importada como personalizada ([BibleTranslation.custom]).
+/// Tradução da Bíblia. Só entram no app traduções livres (domínio público ou
+/// licença aberta), embarcadas em `assets/bibles/<code>.json` e instaladas no
+/// banco com um toque. Persistida pelo [code] em `verses.translation` e nas
+/// preferências.
 @immutable
 class BibleTranslation {
   const BibleTranslation({
     required this.code,
     required this.abbrev,
     required this.fullName,
-    this.sourceFileName,
-    this.isCustom = false,
+    this.language = 'Português',
+    this.credit = '',
   });
 
   final String code;
   final String abbrev;
   final String fullName;
+  final String language;
 
-  /// Nome do arquivo no repositório de origem (`null`: o usuário usa um arquivo próprio).
-  final String? sourceFileName;
+  /// Crédito e licença exibidos no app (exigência da licença, quando houver).
+  final String credit;
 
-  /// Importada pelo usuário com sigla e nome livres.
-  final bool isCustom;
+  /// Arquivo embarcado com o texto (lista de 66 livros com "name" e "chapters").
+  String get assetPath => 'assets/bibles/$code.json';
 
-  /// Download direto do .json (o usuário baixa e importa no app).
-  String? get downloadUrl => sourceFileName == null
-      ? null
-      : 'https://raw.githubusercontent.com/MaatheusGois/bible/main/versions/pt-br/$sourceFileName';
+  /// Faz parte do [catalog] (as demais vieram de versões antigas do app e são
+  /// removidas na atualização).
+  bool get isBundled => fromCatalog(code) != null;
 
-  static const arc = BibleTranslation(
-    code: 'arc',
-    abbrev: 'ARC',
-    fullName: 'Almeida Revista e Corrigida',
-    sourceFileName: 'arc.json',
+  static const blivre = BibleTranslation(
+    code: 'blivre',
+    abbrev: 'BLIVRE',
+    fullName: 'Bíblia Livre',
+    credit: 'Bíblia Livre (BLIVRE), Copyright © 2018 Diego Santos, Mario Sérgio e Marco Teles. '
+        'Atualizada a partir da tradução de 1819 de João Ferreira de Almeida (Textus Receptus). '
+        'Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). '
+        'Texto obtido em eBible.org (porbr2018); apenas colchetes de edição foram retirados.',
   );
-  static const ara = BibleTranslation(code: 'ara', abbrev: 'ARA', fullName: 'Almeida Revista e Atualizada');
-  static const acf = BibleTranslation(
-    code: 'acf',
-    abbrev: 'ACF',
-    fullName: 'Almeida Corrigida Fiel',
-    sourceFileName: 'acf.json',
+  static const kjv = BibleTranslation(
+    code: 'kjv',
+    abbrev: 'KJV',
+    fullName: 'King James Version',
+    language: 'Inglês',
+    credit: 'King James Version (texto padronizado de 1769). Domínio público. Texto obtido em eBible.org (eng-kjv).',
   );
-  static const aa = BibleTranslation(
-    code: 'aa',
-    abbrev: 'AA',
-    fullName: 'Almeida Revisada Imprensa Bíblica',
-    sourceFileName: 'aa.json',
-  );
-  static const naa = BibleTranslation(code: 'naa', abbrev: 'NAA', fullName: 'Nova Almeida Atualizada');
-  static const nvi = BibleTranslation(
-    code: 'nvi',
-    abbrev: 'NVI',
-    fullName: 'Nova Versão Internacional',
-    sourceFileName: 'nvi.json',
-  );
-  static const nvt = BibleTranslation(code: 'nvt', abbrev: 'NVT', fullName: 'Nova Versão Transformadora');
-  static const ntlh = BibleTranslation(
-    code: 'ntlh',
-    abbrev: 'NTLH',
-    fullName: 'Nova Tradução na Linguagem de Hoje',
-  );
-  static const kja = BibleTranslation(
-    code: 'kja',
-    abbrev: 'KJA',
-    fullName: 'King James Atualizada',
-    sourceFileName: 'kja.json',
+  static const rv1909 = BibleTranslation(
+    code: 'rv1909',
+    abbrev: 'RV1909',
+    fullName: 'Reina-Valera 1909',
+    language: 'Espanhol',
+    credit: 'Santa Biblia Reina-Valera 1909. Domínio público. Texto obtido em eBible.org (spaRV1909).',
   );
 
-  /// Traduções mais comuns em português, na ordem exibida no app.
-  static const List<BibleTranslation> catalog = [arc, ara, acf, aa, naa, nvi, nvt, ntlh, kja];
+  /// Traduções disponíveis no app, na ordem exibida.
+  static const List<BibleTranslation> catalog = [blivre, kjv, rv1909];
 
-  /// Preferida como principal (recitativos) quando o usuário não escolheu outra:
-  /// a ARC é a usada nos cultos da CCB.
-  static const BibleTranslation preferredPrimary = arc;
+  /// Instalada na primeira abertura e usada nos recitativos quando o usuário
+  /// não escolheu outra.
+  static const BibleTranslation preferredPrimary = blivre;
 
   static BibleTranslation? fromCatalog(String code) {
     for (final t in catalog) {
@@ -85,24 +67,9 @@ class BibleTranslation {
     return null;
   }
 
-  /// Tradução fora do catálogo. Se a sigla for de uma do catálogo, usa a do catálogo.
-  factory BibleTranslation.custom({required String abbrev, required String fullName}) {
-    final cleanAbbrev = abbrev.trim().toUpperCase();
-    for (final t in catalog) {
-      if (t.abbrev == cleanAbbrev) return t;
-    }
-    return BibleTranslation(
-      code: 'u-${slug(cleanAbbrev)}',
-      abbrev: cleanAbbrev,
-      fullName: fullName.trim(),
-      isCustom: true,
-    );
-  }
-
-  /// Tradução registrada no banco ([code] + nome gravado na importação).
+  /// Tradução registrada no banco ([code] + nome gravado na instalação).
   factory BibleTranslation.stored({required String code, required String abbrev, required String fullName}) =>
-      fromCatalog(code) ??
-      BibleTranslation(code: code, abbrev: abbrev, fullName: fullName, isCustom: code.startsWith('u-'));
+      fromCatalog(code) ?? BibleTranslation(code: code, abbrev: abbrev, fullName: fullName);
 
   /// Escolhe a tradução principal entre as instaladas: a escolhida, senão a
   /// [preferredPrimary], senão a primeira. `null` se nada estiver instalado.
@@ -112,18 +79,6 @@ class BibleTranslation {
       if (t.code == chosenCode) return t;
     }
     return installed.contains(preferredPrimary) ? preferredPrimary : installed.first;
-  }
-
-  /// `"Nova Versão!"` → `nova-versao`.
-  static String slug(String value) {
-    const from = 'áàâãäéèêëíìîïóòôõöúùûüçñ';
-    const to = 'aaaaaeeeeiiiiooooouuuucn';
-    final buffer = StringBuffer();
-    for (final ch in value.toLowerCase().split('')) {
-      final i = from.indexOf(ch);
-      buffer.write(i >= 0 ? to[i] : ch);
-    }
-    return buffer.toString().replaceAll(RegExp('[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
   }
 
   @override

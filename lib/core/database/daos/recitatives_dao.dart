@@ -138,7 +138,7 @@ class RecitativesDao extends DatabaseAccessor<AppDatabase> with _$RecitativesDao
     if (verseEnd != null && verseEnd < verseStart) {
       throw ArgumentError.value(verseEnd, 'verseEnd', 'deve ser maior ou igual ao versículo inicial');
     }
-    // Recitativos usam a tradução principal (ARC por padrão), independentemente da de leitura.
+    // Recitativos usam a tradução principal (Bíblia Livre por padrão), independentemente da de leitura.
     final primary = await attachedDatabase.bibleDao.resolvePrimary() ?? BibleTranslation.preferredPrimary;
     final text = await attachedDatabase.bibleDao.getPassageText(primary, bookId, chapter, verseStart, verseEnd);
     if (text.isEmpty) {

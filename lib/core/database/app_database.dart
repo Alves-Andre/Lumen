@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../settings/app_settings.dart';
 import 'connection/database_connection.dart';
 import 'converters.dart';
 import 'daos/bible_dao.dart';
@@ -52,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
   static const String fileName = 'devocional';
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -88,6 +89,7 @@ class AppDatabase extends _$AppDatabase {
               );
             }
           }
+          if (from < 7) await _removeNonFreeTranslations();
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
@@ -106,6 +108,22 @@ class AppDatabase extends _$AppDatabase {
   Future<void> rebuildSearchIndex() => customStatement("INSERT INTO verses_fts(verses_fts) VALUES('rebuild')");
 
   static QueryExecutor _openConnection() => openAppDatabase(fileName);
+
+  /// v6 → v7: o app passa a ter só traduções livres, embarcadas. Os textos
+  /// importados de arquivos (ARC, NVI, NTLH…) saem do aparelho, e as
+  /// preferências que apontavam para eles voltam ao padrão. Leituras,
+  /// anotações e recitativos (que guardam o próprio texto) não mudam. Se nada
+  /// sobrar, a Bíblia Livre é instalada na abertura seguinte.
+  Future<void> _removeNonFreeTranslations() async {
+    final free = BibleTranslation.catalog.map((t) => "'${t.code}'").join(', ');
+    await customStatement('DELETE FROM verses WHERE "translation" NOT IN ($free)');
+    await customStatement('DELETE FROM installed_translations WHERE code NOT IN ($free)');
+    await customStatement(
+      'DELETE FROM app_settings_entries WHERE "key" IN (?, ?) AND value NOT IN ($free)',
+      [AppSettings.kTranslation, AppSettings.kPrimaryTranslation],
+    );
+    await rebuildSearchIndex();
+  }
 
   /// v4 → v5: ids inteiros viram UUID e as tabelas do usuário ganham
   /// `updated_at`, `is_synced` e `deleted_at`. Tudo que já existe fica marcado

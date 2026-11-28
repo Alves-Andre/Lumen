@@ -15,8 +15,8 @@ AppDatabase appDatabase(Ref ref) {
 @Riverpod(keepAlive: true)
 BibleSeedService bibleSeedService(Ref ref) => BibleSeedService(ref.watch(appDatabaseProvider));
 
-/// Traduções com texto instalado no aparelho. Sem nenhuma, o app mostra a
-/// tela de importação. Invalide após importar ou remover uma tradução.
+/// Traduções com texto instalado no aparelho. Sem nenhuma, o app instala a
+/// Bíblia Livre na abertura. Invalide após instalar ou remover uma tradução.
 @Riverpod(keepAlive: true)
 Future<List<BibleTranslation>> availableTranslations(Ref ref) =>
     ref.watch(appDatabaseProvider).bibleDao.getInstalled();

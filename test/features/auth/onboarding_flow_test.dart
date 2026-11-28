@@ -38,7 +38,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
-        availableTranslationsProvider.overrideWith((ref) async => [BibleTranslation.arc]),
+        availableTranslationsProvider.overrideWith((ref) async => [BibleTranslation.blivre]),
         homeWidgetSupportedProvider.overrideWithValue(false),
         notificationSyncProvider.overrideWith((ref) async {}),
         cloudEnabledProvider.overrideWithValue(true),

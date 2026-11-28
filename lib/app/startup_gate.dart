@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../core/constants/bible_constants.dart';
 import '../core/database/app_database.dart';
+import '../core/database/seed/bible_seed_service.dart';
 import '../core/providers/app_providers.dart';
 import '../core/providers/database_providers.dart';
 import '../core/theme/duo_colors.dart';
@@ -12,7 +12,7 @@ import '../features/auth/presentation/providers/auth_providers.dart';
 import '../features/auth/presentation/screens/auth_screen.dart';
 import '../features/auth/presentation/screens/new_password_screen.dart';
 import '../features/auth/presentation/screens/onboarding_profile_screen.dart';
-import '../features/bible/presentation/widgets/bible_import.dart';
+import '../features/bible/presentation/providers/bible_providers.dart';
 import '../features/dashboard/presentation/providers/home_widget_sync.dart';
 import '../features/sync/presentation/sync_controller.dart';
 
@@ -20,8 +20,8 @@ import '../features/sync/presentation/sync_controller.dart';
 ///
 /// 1. com a nuvem configurada: nova senha (link de recuperação), login (ou
 ///    "continuar sem conta"), preparação da conta e perfil (onboarding);
-/// 2. ao menos uma tradução da Bíblia instalada (o app não embarca textos
-///    bíblicos: na primeira abertura o usuário escolhe e importa o .json).
+/// 2. ao menos uma tradução da Bíblia instalada (na primeira abertura a
+///    Bíblia Livre, embarcada no app, é instalada automaticamente).
 ///
 /// Tudo é decidido com dados locais, então o app abre na hora mesmo offline;
 /// só o primeiro login num aparelho novo consulta a nuvem (com limite de tempo).
@@ -41,7 +41,7 @@ class StartupGate extends ConsumerWidget {
     final c = DuoColors.of(context);
     return installed.when(
       data: (translations) {
-        if (translations.isEmpty) return const _Standalone(_Welcome());
+        if (translations.isEmpty) return const _InstallBible();
         // Lembretes, widget e sincronização rodam em segundo plano; falhas não bloqueiam o app.
         ref
           ..watch(notificationSyncProvider)
@@ -140,95 +140,77 @@ class _Splash extends StatelessWidget {
       ]);
 }
 
-/// Boas-vindas: escolha e importação da primeira tradução (ARC sugerida).
-class _Welcome extends StatefulWidget {
-  const _Welcome();
+/// Primeira abertura (ou depois da atualização que removeu as traduções não
+/// livres): instala a Bíblia Livre, embarcada no app. Leva alguns segundos;
+/// na web, o arquivo vem do próprio site e precisa de internet só desta vez.
+class _InstallBible extends ConsumerStatefulWidget {
+  const _InstallBible();
 
   @override
-  State<_Welcome> createState() => _WelcomeState();
+  ConsumerState<_InstallBible> createState() => _InstallBibleState();
 }
 
-class _WelcomeState extends State<_Welcome> {
-  /// `null` = "Outra" (tradução personalizada).
-  BibleTranslation? _choice = BibleTranslation.preferredPrimary;
-  bool _custom = false;
+class _InstallBibleState extends ConsumerState<_InstallBible> {
+  double _progress = 0;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _install();
+  }
+
+  Future<void> _install() async {
+    setState(() {
+      _error = null;
+      _progress = 0;
+    });
+    try {
+      await ref.read(bibleSeedServiceProvider).installBundled(
+            BibleTranslation.preferredPrimary,
+            onProgress: (p) {
+              if (mounted) setState(() => _progress = p);
+            },
+          );
+      ref
+        ..invalidate(availableTranslationsProvider)
+        ..invalidate(allBooksProvider);
+    } on BibleSeedException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } on Exception catch (e) {
+      if (mounted) setState(() => _error = 'Não foi possível preparar a Bíblia: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = DuoColors.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-              children: [
-                Center(child: Image.asset('assets/branding/lumen_mark.png', width: 110)),
-                const SizedBox(height: 12),
-                Text('Bem-vindo ao Lumen', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
-                const SizedBox(height: 12),
-                Text(
-                  'Por respeito aos direitos autorais das traduções, o Lumen não vem com o texto bíblico. '
-                  'Escolha uma tradução e importe o arquivo uma única vez para começar. '
-                  'Outras podem ser adicionadas depois, em Configurações.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: c.textMuted, height: 1.4),
-                ),
-                const SizedBox(height: 20),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    for (final t in BibleTranslation.catalog)
-                      ChoiceChip(
-                        label: Text(t.abbrev),
-                        tooltip: t.fullName,
-                        showCheckmark: false,
-                        selected: !_custom && _choice == t,
-                        onSelected: (_) => setState(() {
-                          _choice = t;
-                          _custom = false;
-                        }),
-                      ),
-                    ChoiceChip(
-                      label: const Text('Outra'),
-                      showCheckmark: false,
-                      selected: _custom,
-                      onSelected: (_) => setState(() {
-                        _choice = null;
-                        _custom = true;
-                      }),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  _custom ? 'Tradução fora da lista' : _choice!.fullName,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-                if (_choice == BibleTranslation.preferredPrimary)
-                  Text(
-                    'Usada nos cultos da CCB e no texto dos recitativos.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: c.textFaint, fontSize: 12),
-                  ),
-                const SizedBox(height: 20),
-                // Uma chave por escolha: cada tradução começa com o painel limpo.
-                BibleImportPanel(key: ValueKey(_custom ? 'custom' : _choice!.code), translation: _choice),
-                const SizedBox(height: 20),
-                Text(
-                  'Os arquivos com link de download estão em ${BibleConstants.biblesSourcePage}.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: c.textFaint, fontSize: 12, height: 1.4),
-                ),
-              ],
-            ),
+    final error = _error;
+    return _Centered([
+      Image.asset('assets/branding/lumen_mark.png', width: 110),
+      const SizedBox(height: 16),
+      Text('Preparando a Bíblia', style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
+      const SizedBox(height: 8),
+      Text(
+        '${BibleTranslation.preferredPrimary.fullName} · só na primeira vez',
+        textAlign: TextAlign.center,
+        style: TextStyle(color: c.textMuted),
+      ),
+      const SizedBox(height: 24),
+      if (error == null) ...[
+        SizedBox(
+          width: 220,
+          child: LinearProgressIndicator(
+            value: _progress == 0 ? null : _progress,
+            minHeight: 8,
+            borderRadius: BorderRadius.circular(8),
           ),
         ),
-      ),
-    );
+      ] else ...[
+        Text(error, textAlign: TextAlign.center, style: TextStyle(color: c.danger.fill, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 20),
+        DuoButton(label: 'Tentar novamente', onPressed: _install),
+      ],
+    ]);
   }
 }
