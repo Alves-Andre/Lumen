@@ -7,15 +7,14 @@ import '../../../../core/providers/app_providers.dart';
 import '../../../../core/providers/database_providers.dart';
 import '../../../../core/settings/app_settings.dart';
 import '../../../../core/theme/duo_colors.dart';
-import '../../../../core/widgets/duo_button.dart';
 import '../../../../core/widgets/duo_widgets.dart';
 import '../../../bible/presentation/providers/bible_providers.dart';
-import '../../../bible/presentation/widgets/bible_import.dart';
 
-enum _Action { read, primary, replace, remove }
+enum _Action { read, primary, remove }
 
 /// Configurações → Traduções da Bíblia: escolher a tradução de leitura e a
-/// principal (recitativos), importar outras e remover as que não usa.
+/// principal (recitativos), instalar as outras traduções livres do app e
+/// remover as que não usa.
 class TranslationsScreen extends ConsumerStatefulWidget {
   const TranslationsScreen({super.key});
 
@@ -24,14 +23,34 @@ class TranslationsScreen extends ConsumerStatefulWidget {
 }
 
 class _TranslationsScreenState extends ConsumerState<TranslationsScreen> {
-  String? _removing;
+  /// Tradução sendo instalada ou removida (uma por vez).
+  String? _busy;
+  double _progress = 0;
 
   Future<void> _set(String key, String value) => ref.read(settingsDaoProvider).setValue(key, value);
 
-  Future<void> _import(BibleTranslation? translation, {bool replace = false}) async {
-    final imported = await showBibleImportSheet(context, translation: translation, replace: replace);
-    if (imported != null && mounted) {
-      showDuoSnack(context, '${imported.abbrev} ${replace ? 'substituída' : 'instalada'} com sucesso.');
+  void _refresh() => ref
+    ..invalidate(availableTranslationsProvider)
+    ..invalidate(allBooksProvider);
+
+  Future<void> _install(BibleTranslation t) async {
+    setState(() {
+      _busy = t.code;
+      _progress = 0;
+    });
+    try {
+      await ref.read(bibleSeedServiceProvider).installBundled(
+            t,
+            onProgress: (p) {
+              if (mounted) setState(() => _progress = p);
+            },
+          );
+      _refresh();
+      if (mounted) showDuoSnack(context, '${t.fullName} instalada.');
+    } on BibleSeedException catch (e) {
+      if (mounted) showDuoSnack(context, e.message);
+    } finally {
+      if (mounted) setState(() => _busy = null);
     }
   }
 
@@ -40,22 +59,20 @@ class _TranslationsScreenState extends ConsumerState<TranslationsScreen> {
       context,
       title: 'Remover a ${t.abbrev}?',
       message: 'O texto da ${t.fullName} sai deste aparelho (libera cerca de 5 MB). '
-          'Suas leituras, anotações e recitativos não são afetados. Você pode importar de novo quando quiser.',
+          'Suas leituras, anotações e recitativos não são afetados. Você pode instalar de novo quando quiser.',
       confirmLabel: 'Remover',
       destructive: true,
     );
     if (!ok || !mounted) return;
-    setState(() => _removing = t.code);
+    setState(() => _busy = t.code);
     try {
       await ref.read(bibleSeedServiceProvider).removeTranslation(t);
-      ref
-        ..invalidate(availableTranslationsProvider)
-        ..invalidate(allBooksProvider);
+      _refresh();
       if (mounted) showDuoSnack(context, '${t.abbrev} removida.');
     } on BibleSeedException catch (e) {
       if (mounted) showDuoSnack(context, e.message);
     } finally {
-      if (mounted) setState(() => _removing = null);
+      if (mounted) setState(() => _busy = null);
     }
   }
 
@@ -66,12 +83,16 @@ class _TranslationsScreenState extends ConsumerState<TranslationsScreen> {
       case _Action.primary:
         await _set(AppSettings.kPrimaryTranslation, t.code);
         if (mounted) showDuoSnack(context, 'Novos recitativos usarão a ${t.abbrev}.');
-      case _Action.replace:
-        await _import(t, replace: true);
       case _Action.remove:
         await _remove(t);
     }
   }
+
+  Widget _spinner() => SizedBox(
+        width: 24,
+        height: 24,
+        child: CircularProgressIndicator(strokeWidth: 2.5, value: _progress == 0 ? null : _progress),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +104,7 @@ class _TranslationsScreenState extends ConsumerState<TranslationsScreen> {
       for (final t in BibleTranslation.catalog)
         if (!installed.contains(t)) t,
     ];
+    const title = TextStyle(fontWeight: FontWeight.w800);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Traduções da Bíblia')),
@@ -104,23 +126,22 @@ class _TranslationsScreenState extends ConsumerState<TranslationsScreen> {
                   ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                     leading: DuoIconBadge(icon: Icons.menu_book_rounded, tone: c.success, size: 40),
-                    title: Text('${t.abbrev} · ${t.fullName}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                    title: Text('${t.abbrev} · ${t.fullName}', style: title),
                     subtitle: Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Wrap(
                         spacing: 6,
                         runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           if (t == reading) DuoChip(label: 'Leitura', tone: c.primary, icon: Icons.chrome_reader_mode_rounded),
                           if (t == primary) DuoChip(label: 'Recitativos', tone: c.gold, icon: Icons.record_voice_over_rounded),
-                          if (t.isCustom) DuoChip(label: 'Personalizada', tone: c.neutral),
-                          if (t != reading && t != primary && !t.isCustom)
-                            Text('Instalada', style: TextStyle(color: c.textFaint, fontSize: 12)),
+                          Text(t.language, style: TextStyle(color: c.textFaint, fontSize: 12)),
                         ],
                       ),
                     ),
-                    trailing: _removing == t.code
-                        ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))
+                    trailing: _busy == t.code
+                        ? _spinner()
                         : PopupMenuButton<_Action>(
                             tooltip: 'Opções da ${t.abbrev}',
                             onSelected: (a) => _onAction(t, a),
@@ -129,7 +150,6 @@ class _TranslationsScreenState extends ConsumerState<TranslationsScreen> {
                                 const PopupMenuItem(value: _Action.read, child: Text('Usar na leitura')),
                               if (t != primary)
                                 const PopupMenuItem(value: _Action.primary, child: Text('Usar nos recitativos')),
-                              const PopupMenuItem(value: _Action.replace, child: Text('Substituir arquivo')),
                               if (installed.length > 1)
                                 const PopupMenuItem(value: _Action.remove, child: Text('Remover do aparelho')),
                             ],
@@ -141,7 +161,7 @@ class _TranslationsScreenState extends ConsumerState<TranslationsScreen> {
           ),
           if (available.isNotEmpty) ...[
             const SizedBox(height: 8),
-            const SectionTitle('Disponíveis para importar'),
+            const SectionTitle('Disponíveis'),
             DuoCard(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               child: Column(
@@ -150,29 +170,36 @@ class _TranslationsScreenState extends ConsumerState<TranslationsScreen> {
                     ListTile(
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                       leading: DuoIconBadge(icon: Icons.download_rounded, tone: c.primary, size: 40),
-                      title: Text('${t.abbrev} · ${t.fullName}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                      subtitle: Text(
-                        t.downloadUrl != null ? 'Com link de download' : 'Requer um arquivo próprio',
-                        style: TextStyle(color: c.textFaint, fontSize: 12),
-                      ),
-                      trailing: TextButton(onPressed: () => _import(t), child: const Text('Importar')),
-                      onTap: () => _import(t),
+                      title: Text('${t.abbrev} · ${t.fullName}', style: title),
+                      subtitle: Text(t.language, style: TextStyle(color: c.textFaint, fontSize: 12)),
+                      trailing: _busy == t.code
+                          ? _spinner()
+                          : TextButton(onPressed: _busy == null ? () => _install(t) : null, child: const Text('Instalar')),
+                      onTap: _busy == null ? () => _install(t) : null,
                     ),
                 ],
               ),
             ),
           ],
           const SizedBox(height: 8),
-          DuoButton(
-            label: 'Importar outra tradução',
-            icon: Icons.add_rounded,
-            style: DuoButtonStyle.neutral,
-            onPressed: () => _import(null),
+          const SectionTitle('Créditos e licenças'),
+          DuoCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final t in BibleTranslation.catalog) ...[
+                  Text(t.fullName, style: title),
+                  const SizedBox(height: 4),
+                  Text(t.credit, style: TextStyle(color: c.textMuted, fontSize: 12, height: 1.4)),
+                  if (t != BibleTranslation.catalog.last) const SizedBox(height: 14),
+                ],
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           Text(
-            'Os textos bíblicos têm direitos autorais e por isso não vêm com o app: cada tradução é importada '
-            'de um arquivo .json, uma única vez, e fica só neste aparelho.',
+            'O Lumen traz apenas traduções de domínio público ou de licença livre. '
+            'Outras traduções dependem de autorização das editoras.',
             textAlign: TextAlign.center,
             style: TextStyle(color: c.textFaint, fontSize: 12, height: 1.4),
           ),

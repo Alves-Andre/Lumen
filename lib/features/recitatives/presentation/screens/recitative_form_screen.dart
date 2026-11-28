@@ -14,7 +14,7 @@ import '../../../../core/widgets/duo_button.dart';
 import '../../../../core/widgets/duo_widgets.dart';
 import '../../../bible/presentation/providers/bible_providers.dart';
 
-/// Cadastro/edição de recitativo. O texto vem automaticamente da tradução principal (ARC por padrão).
+/// Cadastro/edição de recitativo. O texto vem automaticamente da tradução principal (Bíblia Livre por padrão).
 class RecitativeFormScreen extends ConsumerStatefulWidget {
   const RecitativeFormScreen({
     super.key,
