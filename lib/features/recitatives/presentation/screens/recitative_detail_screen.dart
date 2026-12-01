@@ -94,8 +94,6 @@ class RecitativeDetailScreen extends ConsumerWidget {
                       '“${r.verseTextSnapshot}”',
                       style: const TextStyle(fontSize: 20, height: 1.6, fontStyle: FontStyle.italic),
                     ),
-                    const SizedBox(height: 8),
-                    Text('Almeida Revista e Corrigida', style: TextStyle(color: c.textMuted, fontSize: 12, fontWeight: FontWeight.w700)),
                   ],
                 ),
               ),
