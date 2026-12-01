@@ -93,7 +93,7 @@ O site também tem uma página de ajuda estática em `/sobre` (e `/help`), em [`
 
 Cada push na `main` roda o workflow [`deploy-web.yml`](.github/workflows/deploy-web.yml): testes, `flutter build web` com as chaves do Supabase e publicação no Cloudflare Pages. Também dá para rodar à mão em **Actions → Deploy web → Run workflow**.
 
-Configuração única no GitHub, em **Settings → Secrets and variables → Actions**:
+Configuração única no GitHub, no environment **`prod`** (**Settings → Environments → prod**):
 
 | Tipo | Nome | Valor |
 |---|---|---|

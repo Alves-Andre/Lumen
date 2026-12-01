@@ -1,6 +1,6 @@
 # Publica o Web App (build/web) no Cloudflare Pages a cada push na main.
 #
-# Configuração única no GitHub (Settings → Secrets and variables → Actions):
+# Configuração única no GitHub (Settings → Environments → prod):
 #   Secrets:   CLOUDFLARE_API_TOKEN   token com permissão "Cloudflare Pages: Edit"
 #              CLOUDFLARE_ACCOUNT_ID  ID da conta Cloudflare
 #              SUPABASE_URL           mesmos valores do supabase.json local
@@ -26,8 +26,12 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Secrets e a variável ficam no environment "prod" do repositório.
+    environment:
+      name: prod
+      url: https://lumen-devocional.pages.dev
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: subosito/flutter-action@v2
         with:
