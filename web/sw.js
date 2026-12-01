@@ -28,10 +28,20 @@ const PRECACHE = [
   'assets/assets/branding/lumen_mark.png',
   'icons/Icon-192.png',
   'icons/apple-touch-icon.png',
+  // Página de ajuda (o texto; as imagens entram no cache na primeira visita).
+  'sobre/',
 ];
 
-// Arquivos que mudam a cada versão publicada.
-const NETWORK_FIRST = ['/', '/index.html', '/flutter_bootstrap.js', '/main.dart.js', '/manifest.json', '/version.json'];
+// Páginas estáticas: sem internet, nunca caem no app (index.html redirecionaria
+// de volta para elas, em loop).
+const STATIC_PAGES = /^\/(sobre|help|ajuda)(\/|$)/i;
+
+// Arquivos que mudam a cada versão publicada. A fonte de ícones também: o
+// Flutter a reduz aos ícones usados, e um ícone novo sumiria com a fonte antiga.
+const NETWORK_FIRST = [
+  '/', '/index.html', '/flutter_bootstrap.js', '/main.dart.js', '/manifest.json', '/version.json',
+  '/assets/fonts/MaterialIcons-Regular.otf',
+];
 
 const FONT_HOSTS = ['fonts.gstatic.com', 'fonts.googleapis.com'];
 
@@ -75,7 +85,10 @@ async function networkFirst(request) {
   } catch (e) {
     const cached = await cache.match(request, { ignoreSearch: true });
     if (cached) return cached;
-    if (request.mode === 'navigate') {
+    if (request.mode === 'navigate' && STATIC_PAGES.test(scopePath(new URL(request.url)))) {
+      const help = await cache.match('sobre/');
+      if (help) return help;
+    } else if (request.mode === 'navigate') {
       const index = await cache.match('index.html');
       if (index) return index;
     }

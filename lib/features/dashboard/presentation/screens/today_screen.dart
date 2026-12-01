@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/help/help_page.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/duo_colors.dart';
@@ -48,6 +49,11 @@ class TodayScreen extends ConsumerWidget {
                     child: Row(children: [StreakChip(status: s), const SizedBox(width: 12), ShieldCountChip(status: s)]),
                   ),
                 ],
+                IconButton(
+                  tooltip: 'Ajuda: como usar o Lumen',
+                  onPressed: () => openHelpPage(context),
+                  icon: Icon(Icons.help_outline_rounded, color: c.textFaint),
+                ),
                 IconButton(
                   tooltip: 'Configurações',
                   onPressed: () => context.push(AppRoutes.settings),
