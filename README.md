@@ -13,7 +13,7 @@
 
 ## Baixar e instalar (Android)
 
-**[⬇️ Baixar o Lumen 1.2.0 para Android (APK, 24 MB)](apk/Lumen-1.2.0-android.apk)**
+**[⬇️ Baixar o Lumen 1.3.0 para Android (APK, 27 MB)](apk/Lumen-1.3.0-android.apk)**
 
 1. No celular, abra o link acima e toque em **Download** (ou em "View raw").
 2. Abra o arquivo baixado. O Android vai pedir para **permitir a instalação de apps desconhecidos** pelo navegador ou gerenciador de arquivos: permita só para esta instalação.
@@ -85,13 +85,29 @@ Passo a passo (SQL, Google OAuth, URLs de retorno e builds): **[docs/supabase-se
 
 ## Web App (iPhone)
 
-O mesmo código roda no navegador como PWA:
+O mesmo código roda no navegador como PWA. No iPhone, abra o endereço no Safari e toque em **Compartilhar → Adicionar à Tela de Início**. O banco é SQLite em WebAssembly (`web/sqlite3.wasm` e `web/drift_worker.js`, gerados por `tool/setup_web.ps1`) e os dados ficam no próprio navegador. Na web não há lembretes por notificação nem widget.
+
+O site também tem uma página de ajuda estática em `/sobre` (e `/help`), em [`web/sobre/`](web/sobre/index.html), que explica o app com capturas de tela.
+
+### Deploy automático (Cloudflare Pages)
+
+Cada push na `main` roda o workflow [`deploy-web.yml`](.github/workflows/deploy-web.yml): testes, `flutter build web` com as chaves do Supabase e publicação no Cloudflare Pages. Também dá para rodar à mão em **Actions → Deploy web → Run workflow**.
+
+Configuração única no GitHub, em **Settings → Secrets and variables → Actions**:
+
+| Tipo | Nome | Valor |
+|---|---|---|
+| Secret | `CLOUDFLARE_API_TOKEN` | Token criado em *Cloudflare → My Profile → API Tokens*, com a permissão **Account → Cloudflare Pages → Edit** |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | ID da conta (aparece na lateral do painel *Workers & Pages*) |
+| Secret | `SUPABASE_URL` | O mesmo valor do `supabase.json` local |
+| Secret | `SUPABASE_ANON_KEY` | O mesmo valor do `supabase.json` local |
+| Variable | `CLOUDFLARE_PROJECT_NAME` | Nome do projeto no Cloudflare Pages |
+
+Build manual, se precisar (publique a pasta `build/web`):
 
 ```bash
-flutter build web --release --base-href /lumen/ --dart-define-from-file=supabase.json
+flutter build web --release --dart-define-from-file=supabase.json
 ```
-
-Publique a pasta `build/web` (GitHub Pages, Netlify, Vercel…). No iPhone, abra o endereço no Safari e toque em **Compartilhar → Adicionar à Tela de Início**. O banco é SQLite em WebAssembly (`web/sqlite3.wasm` e `web/drift_worker.js`, gerados por `tool/setup_web.ps1`) e os dados ficam no próprio navegador. Na web não há lembretes por notificação nem widget.
 
 ## Tecnologias
 
@@ -171,7 +187,7 @@ O script ignora os livros apócrifos do arquivo da KJV. Ele também tira os colc
 ## Gerar o APK
 
 ```bash
-flutter build apk --release --split-per-abi
+flutter build apk --release --split-per-abi --dart-define-from-file=supabase.json
 ```
 
 O arquivo para celulares atuais é `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`. Para publicar uma nova versão para download, suba o `version` no `pubspec.yaml`, copie esse arquivo para `apk/Lumen-<versão>-android.apk` e atualize o link no início deste README.
