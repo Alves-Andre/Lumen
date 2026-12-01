@@ -8,6 +8,25 @@
   -->
   <base href="$FLUTTER_BASE_HREF">
 
+  <!--
+    /sobre, /help e /ajuda abrem a página estática de ajuda (web/sobre/index.html).
+    Servidores que devolvem o app para qualquer caminho (o `flutter run`, ou
+    hospedagens com "SPA fallback") cairiam aqui em vez da página.
+  -->
+  <script>
+    (function () {
+      var base = new URL(document.baseURI).pathname;
+      var path = location.pathname;
+      if (path.indexOf(base) !== 0) return;
+      var rest = path.slice(base.length).replace(/\/index\.html$/i, '').replace(/\/+$/, '').toLowerCase();
+      if (rest === 'sobre' || rest === 'help' || rest === 'ajuda') {
+        // Mantém âncoras da página (#instalar), mas não rotas do app (#/hoje).
+        var hash = location.hash.indexOf('#/') === 0 ? '' : location.hash;
+        location.replace(base + 'sobre/index.html' + hash);
+      }
+    })();
+  </script>
+
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Lumen: leitura da Bíblia, ofensiva, recitativos e caderno de oração. Funciona offline.">

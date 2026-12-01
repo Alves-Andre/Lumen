@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sobre o Lumen</title>
+  <meta name="description" content="O que é o Lumen, para quem ele é e como usar: leitura diária da Bíblia, recitativos e caderno de oração, explicado passo a passo.">
+  <meta name="theme-color" content="#2453C7">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --bg-soft: #F4F7FC;
+      --card: #FFFFFF;
+      --border: #DCE5F2;
+      --text: #13233F;
+      --muted: #4A5B78;
+      --primary: #2453C7;
+      --primary-dark: #183C96;
+      --primary-soft: #E7EEFC;
+      --on-primary: #FFFFFF;
+      --gold: #9A7410;
+      --gold-soft: #FBF5DE;
+      --streak: #B86E0E;
+      --streak-soft: #FDF2DF;
+      --shadow: 0 10px 30px rgba(19, 35, 63, 0.12);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0B1426;
+        --bg-soft: #101C33;
+        --card: #13213B;
+        --border: #24365A;
+        --text: #EEF2FA;
+        --muted: #B4C1DA;
+        --primary: #7FA2F5;
+        --primary-dark: #5B80D6;
+        --primary-soft: #1A2B52;
+        --on-primary: #0B1426;
+        --gold: #E7C35A;
+        --gold-soft: #2A2614;
+        --streak: #F3B455;
+        --streak-soft: #2E2312;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 19px;
+      line-height: 1.6;
+    }
+    a { color: var(--primary); }
+    img { max-width: 100%; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+    .narrow { max-width: 720px; }
+
+    /* Topo */
+    header.hero { background: var(--bg-soft); border-bottom: 1px solid var(--border); padding: 40px 0 44px; text-align: center; }
+    .hero img.logo { width: 120px; height: auto; }
+    .hero h1 { font-size: 2.2rem; line-height: 1.2; margin: 12px 0 8px; }
+    .hero p.lead { font-size: 1.2rem; color: var(--muted); margin: 0 auto 24px; max-width: 620px; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 56px; padding: 12px 26px; border-radius: 16px;
+      font-size: 1.05rem; font-weight: 800; text-decoration: none; letter-spacing: 0.02em;
+      background: var(--primary); color: var(--on-primary); box-shadow: 0 4px 0 var(--primary-dark);
+    }
+    .btn.secondary { background: var(--card); color: var(--primary); border: 2px solid var(--border); box-shadow: 0 4px 0 var(--border); }
+    .btn:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+
+    /* Índice */
+    nav.toc { margin: 28px auto 0; }
+    nav.toc h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 8px; }
+    nav.toc ol { margin: 0; padding-left: 1.4em; columns: 2; column-gap: 32px; }
+    nav.toc li { margin: 4px 0; break-inside: avoid; }
+
+    section { padding: 48px 0 8px; }
+    h2 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 12px; }
+    h3 { font-size: 1.3rem; line-height: 1.3; margin: 0 0 8px; }
+    p { margin: 0 0 14px; }
+    .muted { color: var(--muted); }
+
+    /* Cartões */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 20px; }
+    .card { background: var(--card); border: 2px solid var(--border); border-radius: 20px; padding: 20px; }
+    .card .icon { font-size: 2rem; line-height: 1; margin-bottom: 8px; }
+    .card h3 { font-size: 1.15rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 1rem; }
+
+    .facts { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 12px; }
+    .facts li { display: flex; gap: 14px; align-items: flex-start; background: var(--bg-soft); border-radius: 16px; padding: 14px 18px; }
+    .facts li span.mark { flex: none; font-size: 1.5rem; line-height: 1.3; }
+
+    /* Funcionalidades com captura de tela */
+    .feature { display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: center; padding: 32px 0; border-top: 1px solid var(--border); }
+    .feature:first-of-type { border-top: 0; }
+    .feature.flip { grid-template-columns: 1fr 300px; }
+    .feature.flip figure { order: 2; }
+    figure { margin: 0; text-align: center; }
+    figure img.shot {
+      width: 280px; height: auto; border-radius: 28px; border: 8px solid #13233F;
+      box-shadow: var(--shadow); background: #fff;
+    }
+    figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 10px; }
+    .tag { display: inline-block; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); margin-bottom: 10px; }
+    .tag.gold { background: var(--gold-soft); color: var(--gold); }
+    .tag.streak { background: var(--streak-soft); color: var(--streak); }
+    ul.how { padding-left: 1.2em; margin: 0 0 14px; }
+    ul.how li { margin: 6px 0; }
+
+    /* Abas */
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 20px 0; }
+    .tabs > div { background: var(--bg-soft); border: 2px solid var(--border); border-radius: 16px; padding: 14px 8px; text-align: center; }
+    .tabs strong { display: block; font-size: 1rem; }
+    .tabs span { display: block; font-size: 0.85rem; color: var(--muted); line-height: 1.35; margin-top: 4px; }
+    .tabs .ic { font-size: 1.7rem; line-height: 1.2; }
+
+    /* Passo a passo */
+    ol.steps { list-style: none; counter-reset: step; padding: 0; margin: 20px 0 0; }
+    ol.steps > li { counter-increment: step; position: relative; padding: 0 0 22px 64px; }
+    ol.steps > li::before {
+      content: counter(step); position: absolute; left: 0; top: -2px;
+      width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--primary); color: var(--on-primary); font-weight: 800; font-size: 1.2rem;
+    }
+    ol.steps > li strong { display: block; }
+
+    .install { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 20px; }
+    .install .card ol { padding-left: 1.3em; margin: 8px 0 0; color: var(--text); font-size: 1rem; }
+    .install .card li { margin: 6px 0; }
+    kbd { font-family: inherit; font-weight: 700; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 6px; padding: 0 6px; white-space: nowrap; }
+
+    .note { background: var(--gold-soft); border-radius: 16px; padding: 16px 20px; margin: 16px 0; }
+    .note strong { color: var(--gold); }
+
+    /* Glossário */
+    dl.glossary { margin: 20px 0 0; display: grid; gap: 12px; }
+    dl.glossary div { background: var(--card); border: 2px solid var(--border); border-radius: 16px; padding: 14px 18px; }
+    dl.glossary dt { font-weight: 800; }
+    dl.glossary dd { margin: 4px 0 0; color: var(--muted); }
+
+    /* Perguntas */
+    details { background: var(--card); border: 2px solid var(--border); border-radius: 16px; margin: 12px 0; }
+    summary { cursor: pointer; list-style: none; padding: 16px 52px 16px 20px; font-weight: 800; position: relative; min-height: 56px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 1.6rem; color: var(--primary); }
+    details[open] summary::after { content: "−"; }
+    details > div { padding: 0 20px 16px; color: var(--muted); }
+
+    footer { margin-top: 56px; padding: 32px 0 48px; background: var(--bg-soft); border-top: 1px solid var(--border); font-size: 0.95rem; color: var(--muted); }
+    footer h2 { font-size: 1.1rem; color: var(--text); }
+    footer p { margin-bottom: 10px; }
+
+    @media (max-width: 760px) {
+      body { font-size: 18px; }
+      .hero h1 { font-size: 1.8rem; }
+      nav.toc ol { columns: 1; }
+      .feature, .feature.flip { grid-template-columns: 1fr; gap: 20px; }
+      .feature.flip figure { order: 0; }
+      figure img.shot { width: 240px; }
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <img class="logo" src="img/lumen.png" alt="Logotipo do Lumen: uma chama sobre uma Bíblia aberta" width="120" height="86">
+    <h1>Lumen</h1>
+    <p class="lead">Um aplicativo gratuito para ajudar você a <strong>ler a Bíblia todos os dias</strong>, preparar seus <strong>recitativos</strong> e guardar seus <strong>pedidos de oração</strong>.</p>
+    <div class="buttons">
+      <a class="btn" href="../">Abrir o Lumen</a>
+      <a class="btn secondary" href="#instalar">Como colocar no celular</a>
+    </div>
+
+    <nav class="toc narrow" aria-label="Nesta página">
+      <h2>Nesta página</h2>
+      <ol style="text-align:left">
+        <li><a href="#o-que-e">O que é o Lumen</a></li>
+        <li><a href="#para-quem">Para quem ele é</a></li>
+        <li><a href="#conhecendo">Conhecendo o aplicativo</a></li>
+        <li><a href="#primeira-vez">Usando pela primeira vez</a></li>
+        <li><a href="#instalar">Como colocar no celular</a></li>
+        <li><a href="#palavras">Palavras que aparecem no app</a></li>
+        <li><a href="#perguntas">Perguntas frequentes</a></li>
+      </ol>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section id="o-que-e">
+  <div class="wrap narrow">
+    <h2>O que é o Lumen?</h2>
+    <p>O Lumen é como um <strong>caderno devocional dentro do celular</strong>. Nele você lê a Bíblia, marca os capítulos que já leu, acompanha quantos dias seguidos está lendo, anota os versículos que vai recitar no culto e escreve seus pedidos de oração.</p>
+    <p>O nome vem do latim e quer dizer <em>luz</em>: “Lâmpada para os meus pés é tua palavra, e luz para o meu caminho” (Salmos 119:105).</p>
+    <ul class="facts">
+      <li><span class="mark" aria-hidden="true">💸</span><span><strong>É gratuito e não tem propaganda.</strong> Não há nada para pagar, nem agora nem depois.</span></li>
+      <li><span class="mark" aria-hidden="true">📶</span><span><strong>Funciona sem internet.</strong> A internet só é necessária na primeira vez que você abre o aplicativo. Depois, pode ler até no modo avião.</span></li>
+      <li><span class="mark" aria-hidden="true">📖</span><span><strong>A Bíblia já vem junto.</strong> Em português (Bíblia Livre), e também em inglês e espanhol, se quiser.</span></li>
+      <li><span class="mark" aria-hidden="true">🔒</span><span><strong>Seus dados são seus.</strong> Tudo fica guardado no seu celular. Criar uma conta é opcional e serve só para não perder nada se trocar de aparelho.</span></li>
+      <li><span class="mark" aria-hidden="true">🔎</span><span><strong>Letra do tamanho que você precisar.</strong> Dá para aumentar bastante a letra da Bíblia e escolher fundo claro, amarelado ou escuro.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="para-quem">
+  <div class="wrap">
+    <div class="narrow">
+      <h2>Para quem é o Lumen?</h2>
+      <p>O Lumen foi pensado para os irmãos da Congregação Cristã no Brasil, mas qualquer pessoa pode usar.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="icon" aria-hidden="true">📖</div>
+        <h3>Quem quer ler a Bíblia todo dia</h3>
+        <p>O app lembra onde você parou, mostra o que já leu e ajuda a criar o hábito de ler um pouco a cada dia.</p>
+      </div>
+      <div class="card">
+        <div class="icon" aria-hidden="true">🎤</div>
+        <h3>Jovens e menores que recitam</h3>
+        <p>Guarde o versículo, a data do culto e a comum congregação, e treine a memorização até saber de cor. Os pais também podem ajudar os filhos por aqui.</p>
+      </div>
+      <div class="card">
+        <div class="icon" aria-hidden="true">🙏</div>
+        <h3>Quem quer organizar suas orações</h3>
+        <p>Anote os pedidos, marque quando orou e registre quando Deus respondeu, com o seu testemunho.</p>
+      </div>
+      <div class="card">
+        <div class="icon" aria-hidden="true">👵</div>
+        <h3>Quem não tem costume com celular</h3>
+        <p>Botões grandes, letra ajustável e poucos passos. Esta página explica tudo com calma, tela por tela.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="conhecendo">
+  <div class="wrap">
+    <div class="narrow">
+      <h2>Conhecendo o aplicativo</h2>
+      <p>Na parte de baixo da tela há sempre <strong>quatro botões</strong>. Toque neles para mudar de tela:</p>
+    </div>
+    <div class="tabs" role="list">
+      <div role="listitem"><div class="ic" aria-hidden="true">🏠</div><strong>Hoje</strong><span>Resumo do dia e o que ler</span></div>
+      <div role="listitem"><div class="ic" aria-hidden="true">📖</div><strong>Bíblia</strong><span>Todos os livros para ler</span></div>
+      <div role="listitem"><div class="ic" aria-hidden="true">🎤</div><strong>Recitativos</strong><span>Versículos para o culto</span></div>
+      <div role="listitem"><div class="ic" aria-hidden="true">🙏</div><strong>Oração</strong><span>Pedidos, leituras e anotações</span></div>
+    </div>
+    <p class="narrow muted">As imagens abaixo mostram o aplicativo de uma irmã fictícia, a “Maria”, que já usa o Lumen há algumas semanas.</p>
+
+    <div class="feature">
+      <figure>
+        <img class="shot" src="img/hoje.webp" alt="Tela Hoje: saudação “Boa tarde, Maria!”, 20 dias de ofensiva, um escudo e o plano Novo Testamento em 90 dias com a leitura de hoje: Lucas 17, 18 e 19." width="390" height="844" loading="lazy">
+        <figcaption>Tela “Hoje”</figcaption>
+      </figure>
+      <div>
+        <span class="tag">Hoje</span>
+        <h3>A primeira tela: o seu dia</h3>
+        <p>Sempre que abrir o Lumen, você começa aqui. Ela mostra, de cima para baixo:</p>
+        <ul class="how">
+          <li>uma saudação com o seu nome;</li>
+          <li>a sua <strong>ofensiva</strong>: quantos dias seguidos você leu a Bíblia (o número grande com a chama);</li>
+          <li>a semana atual, com um ✓ nos dias em que você leu;</li>
+          <li>o que ler hoje, se você estiver seguindo um plano de leitura.</li>
+        </ul>
+        <p>Para começar a ler, basta tocar no botão azul <kbd>LER AGORA</kbd>.</p>
+      </div>
+    </div>
+
+    <div class="feature flip">
+      <figure>
+        <img class="shot" src="img/biblia.webp" alt="Tela Bíblia: botão Continuar Lucas 15, botões Planos de leitura e Li na Bíblia física, e a lista de livros do Antigo Testamento em quadrados." width="390" height="844" loading="lazy">
+        <figcaption>Tela “Bíblia”</figcaption>
+      </figure>
+      <div>
+        <span class="tag">Bíblia</span>
+        <h3>Escolhendo o que ler</h3>
+        <ul class="how">
+          <li><strong>Continuar:</strong> o botão azul de cima abre o capítulo onde você parou.</li>
+          <li><strong>Livros:</strong> toque em <kbd>Antigo Testamento</kbd> ou <kbd>Novo Testamento</kbd> e depois no livro. Em seguida, escolha o capítulo.</li>
+          <li>Embaixo de cada livro aparece quantos capítulos você já leu (por exemplo, 3/50).</li>
+          <li><strong>Leu na Bíblia de papel?</strong> Toque em <kbd>Li na Bíblia física / outra data</kbd> para marcar os capítulos lidos, mesmo que tenha sido em outro dia.</li>
+          <li><strong>Procurar uma palavra:</strong> toque na lupa 🔍 no alto da tela e escreva, por exemplo, “pastor”.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="feature">
+      <figure>
+        <img class="shot" src="img/leitor.webp" alt="Capítulo 23 de Salmos aberto, com letra grande e os botões A−, A+ e o de cores no alto." width="390" height="844" loading="lazy">
+        <figcaption>Lendo Salmos 23</figcaption>
+      </figure>
+      <div>
+        <span class="tag">Leitura</span>
+        <h3>Lendo um capítulo</h3>
+        <ul class="how">
+          <li><strong>Letra maior ou menor:</strong> toque em <kbd>A+</kbd> para aumentar e em <kbd>A−</kbd> para diminuir.</li>
+          <li><strong>Cor do fundo:</strong> toque na paleta 🎨 e escolha claro, sépia (amarelado, cansa menos a vista) ou escuro.</li>
+          <li><strong>Um versículo especial?</strong> Toque nele para copiar, escrever uma anotação ou guardar como recitativo.</li>
+          <li><strong>Terminou?</strong> Desça até o fim do capítulo e toque no botão azul <kbd>Concluir e ir para…</kbd>. O capítulo fica marcado como lido e o próximo já abre.</li>
+        </ul>
+        <div class="note"><strong>Importante:</strong> o capítulo só conta como lido quando você toca no botão <kbd>Concluir</kbd>. É isso que mantém a sua ofensiva.</div>
+      </div>
+    </div>
+
+    <div class="feature flip">
+      <figure>
+        <img class="shot" src="img/ofensiva.webp" alt="Tela Sua ofensiva: 20 dias de ofensiva, recorde de 40, 91 dias lidos, 1 escudo, e o calendário de novembro com os dias lidos em laranja." width="390" height="844" loading="lazy">
+        <figcaption>Ofensiva e escudos</figcaption>
+      </figure>
+      <div>
+        <span class="tag streak">Ofensiva</span>
+        <h3>Criando o hábito: ofensiva e escudos</h3>
+        <p>A <strong>ofensiva</strong> conta quantos dias seguidos você leu pelo menos um capítulo. Um dia sem leitura faz a contagem recomeçar do zero.</p>
+        <p>Para ajudar nos dias difíceis, existem os <strong>escudos</strong> 🛡️. A cada 15 dias seguidos de leitura você ganha um escudo. Se um dia passar sem leitura, o escudo é usado sozinho e a sua ofensiva continua.</p>
+        <p>No calendário, os dias em laranja são dias com leitura e o escudo mostra quando ele foi usado. Para ver esta tela, toque em <kbd>Ver histórico</kbd> na tela Hoje.</p>
+      </div>
+    </div>
+
+    <div class="feature">
+      <figure>
+        <img class="shot" src="img/planos.webp" alt="Tela Planos de leitura: plano atual Novo Testamento em 90 dias, dia 22 de 90, e abaixo outros planos como Bíblia em 1 ano." width="390" height="844" loading="lazy">
+        <figcaption>Planos de leitura</figcaption>
+      </figure>
+      <div>
+        <span class="tag">Planos</span>
+        <h3>Planos de leitura (opcional)</h3>
+        <p>Não sabe por onde começar? Escolha um plano e o Lumen diz o que ler a cada dia:</p>
+        <ul class="how">
+          <li>Bíblia em 1 ano ou em 2 anos;</li>
+          <li>Novo Testamento em 90 dias;</li>
+          <li>Evangelhos em 30 dias;</li>
+          <li>Salmos e Provérbios em 31 dias.</li>
+        </ul>
+        <p>O app mostra se você está em dia, adiantado ou atrasado. Para escolher, vá em <kbd>Bíblia</kbd> › <kbd>Planos de leitura</kbd>. Usar um plano não é obrigatório: você pode ler livremente.</p>
+      </div>
+    </div>
+
+    <div class="feature flip">
+      <figure>
+        <img class="shot" src="img/recitativo.webp" alt="Recitativo de Provérbios 3:5-6 com o texto do versículo, a data do culto (domingo, em 6 dias), a comum congregação Central e os botões Treinar memorização e Marcar como recitado." width="390" height="844" loading="lazy">
+        <figcaption>Um recitativo guardado</figcaption>
+      </figure>
+      <div>
+        <span class="tag gold">Recitativos</span>
+        <h3>Preparando o recitativo do culto</h3>
+        <p>Na tela <kbd>Recitativos</kbd>, toque em <kbd>Novo recitativo</kbd> e escolha o livro, o capítulo e os versículos. <strong>O texto aparece sozinho</strong>, não precisa digitar. Depois, informe a data do culto e a comum congregação.</p>
+        <ul class="how">
+          <li><strong>Treinar memorização:</strong> o app esconde algumas palavras e você tenta lembrar (veja abaixo).</li>
+          <li><strong>Marcar como recitado:</strong> depois do culto, o versículo vai para a lista “Recitados”.</li>
+          <li><strong>Lembranças:</strong> no futuro, o app avisa, por exemplo: “Há 1 ano, neste dia, você recitou Salmos 23:1”.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="feature">
+      <figure>
+        <img class="shot" src="img/treino.webp" alt="Treino de memorização no nível 2, Lacunas leves: o versículo de Provérbios 3:5-6 com 11 palavras escondidas em espaços em branco." width="390" height="844" loading="lazy">
+        <figcaption>Treinando a memorização</figcaption>
+      </figure>
+      <div>
+        <span class="tag gold">Treino</span>
+        <h3>Decorando aos poucos</h3>
+        <ul class="how">
+          <li><strong>Nível 1 · Leitura:</strong> leia o versículo inteiro em voz alta, três vezes, com atenção.</li>
+          <li><strong>Nível 2 · Lacunas leves:</strong> algumas palavras viram espaços em branco. Recite completando de memória e toque no espaço para conferir.</li>
+          <li><strong>Nível 3 · Desafio:</strong> a maior parte das palavras fica escondida.</li>
+        </ul>
+        <p>Está difícil? Ligue <kbd>Mostrar primeira letra</kbd> para ganhar uma dica. Repetir um pouco por dia, na semana antes do culto, ajuda bastante.</p>
+      </div>
+    </div>
+
+    <div class="feature flip">
+      <figure>
+        <img class="shot" src="img/oracao.webp" alt="Tela Oração com pedidos: Saúde da minha mãe (orou 12 vezes), Mocidade da comum (7 vezes) e Sabedoria no trabalho, cada um com o botão Orei hoje." width="390" height="844" loading="lazy">
+        <figcaption>Caderno de oração</figcaption>
+      </figure>
+      <div>
+        <span class="tag">Oração</span>
+        <h3>Caderno de oração</h3>
+        <ul class="how">
+          <li>Toque em <kbd>Novo pedido de oração</kbd>, escreva o pedido e escolha um grupo: Família, Igreja, Pessoal, Intercessão ou Gratidão.</li>
+          <li>Sempre que orar por ele, toque em <kbd>Orei hoje (+1)</kbd>. O app conta quantas vezes você orou.</li>
+          <li>Quando Deus responder, marque como <strong>respondida</strong> e escreva o testemunho. Ele fica guardado na lista “Respondidas”, para você lembrar e agradecer.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="feature">
+      <figure>
+        <img class="shot" src="img/leituras.webp" alt="Aba Leituras: calendário de novembro com os dias lidos em azul e, abaixo, uma anotação sobre Lucas 15:20." width="390" height="844" loading="lazy">
+        <figcaption>Calendário de leituras e anotações</figcaption>
+      </figure>
+      <div>
+        <span class="tag">Leituras e diário</span>
+        <h3>Tudo o que você leu e anotou</h3>
+        <p>Ainda na tela <kbd>Oração</kbd>, a aba <kbd>Leituras</kbd> mostra um calendário: os dias em azul são dias com leitura. Toque num dia para ver o que leu e o que anotou.</p>
+        <p>A aba <kbd>Diário</kbd> reúne todas as anotações que você fez durante a leitura, como um diário espiritual.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="primeira-vez">
+  <div class="wrap">
+    <div class="feature flip" style="border-top:0">
+      <figure>
+        <img class="shot" src="img/entrar.webp" alt="Tela Bem-vindo ao Lumen com os botões Continuar com Google, Entrar com e-mail e senha, e Continuar sem conta." width="390" height="844" loading="lazy">
+        <figcaption>A tela de boas-vindas</figcaption>
+      </figure>
+      <div>
+        <h2>Usando pela primeira vez</h2>
+        <ol class="steps">
+          <li><strong>Abra o Lumen.</strong> Na primeira vez, use uma internet boa (de preferência Wi-Fi). Pode levar alguns segundos.</li>
+          <li><strong>Escolha como entrar.</strong> Se tiver uma conta Google (a mesma do Gmail ou do Android), toque em <kbd>Continuar com Google</kbd>. Também dá para criar uma conta com e-mail e senha.<br><span class="muted">Prefere não criar conta? Toque em <kbd>Continuar sem conta</kbd>, no fim da tela. Você pode criar a conta depois sem perder nada.</span></li>
+          <li><strong>Responda três perguntas</strong> (se criou conta): seu nome, sua idade e sua igreja.</li>
+          <li><strong>Espere a Bíblia ser preparada.</strong> Aparece “Preparando a Bíblia” com uma barra. Isso só acontece uma vez.</li>
+          <li><strong>Pronto!</strong> Toque em <kbd>Bíblia</kbd> e escolha um livro, ou em <kbd>Planos de leitura</kbd> para seguir um plano.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="instalar">
+  <div class="wrap">
+    <div class="narrow">
+      <h2>Como colocar o Lumen no celular</h2>
+      <p>Assim o Lumen fica com um ícone na tela do celular, igual aos outros aplicativos, e abre com um toque. Escolha o seu caso:</p>
+    </div>
+    <div class="install">
+      <div class="card">
+        <h3>iPhone</h3>
+        <ol>
+          <li>Abra o site do Lumen no <strong>Safari</strong> (a bússola azul).</li>
+          <li>Toque no botão <strong>Compartilhar</strong>: um quadrado com uma seta para cima, na parte de baixo da tela.</li>
+          <li>Desça a lista e toque em <kbd>Adicionar à Tela de Início</kbd>.</li>
+          <li>Toque em <kbd>Adicionar</kbd>, no canto de cima.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Android, pelo navegador</h3>
+        <ol>
+          <li>Abra o site do Lumen no <strong>Chrome</strong>.</li>
+          <li>Toque nos <strong>três pontinhos</strong> ⋮ no canto de cima.</li>
+          <li>Toque em <kbd>Instalar app</kbd> ou <kbd>Adicionar à tela inicial</kbd>.</li>
+          <li>Confirme tocando em <kbd>Instalar</kbd>.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Android, aplicativo completo</h3>
+        <p style="color:var(--muted);font-size:1rem;margin-top:8px">Tem lembrete diário de leitura e um quadro na tela inicial com sua ofensiva.</p>
+        <ol>
+          <li>Toque aqui: <a href="https://github.com/Alves-Andre/Lumen/raw/main/apk/Lumen-1.3.0-android.apk">baixar o Lumen para Android</a>.</li>
+          <li>Abra o arquivo baixado.</li>
+          <li>Se o celular pedir, toque em <kbd>Configurações</kbd> e ative <kbd>Permitir desta fonte</kbd>. Depois volte.</li>
+          <li>Toque em <kbd>Instalar</kbd> e depois em <kbd>Abrir</kbd>.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="narrow muted" style="margin-top:16px">Ficou com dúvida? Peça para alguém de confiança ajudar na primeira vez, mostrando esta página. Depois de instalado, o uso do dia a dia é simples.</p>
+  </div>
+</section>
+
+<section id="palavras">
+  <div class="wrap narrow">
+    <h2>Palavras que aparecem no app</h2>
+    <dl class="glossary">
+      <div><dt>Tocar</dt><dd>Encostar o dedo rapidamente na tela, em cima de um botão ou texto.</dd></div>
+      <div><dt>Ofensiva 🔥</dt><dd>Quantos dias seguidos você leu pelo menos um capítulo da Bíblia.</dd></div>
+      <div><dt>Escudo 🛡️</dt><dd>Protege a sua ofensiva num dia em que você não conseguiu ler. Você ganha um a cada 15 dias seguidos de leitura.</dd></div>
+      <div><dt>Recorde 🏆</dt><dd>A maior ofensiva que você já teve.</dd></div>
+      <div><dt>Plano de leitura</dt><dd>Um roteiro que divide a Bíblia (ou uma parte dela) em leituras de cada dia.</dd></div>
+      <div><dt>Ciclo de leitura</dt><dd>Uma “volta” completa pela Bíblia. Quando terminar, pode começar um novo ciclo sem apagar o histórico.</dd></div>
+      <div><dt>Tradução</dt><dd>A versão do texto bíblico. O Lumen vem com a Bíblia Livre (português) e pode instalar a King James (inglês) e a Reina-Valera (espanhol).</dd></div>
+      <div><dt>Conta</dt><dd>Seu cadastro (com Google ou e-mail). É opcional e serve para guardar uma cópia dos seus dados na internet.</dd></div>
+      <div><dt>Sincronizar</dt><dd>Quando você tem conta, o app envia sozinho uma cópia dos seus dados para a internet, assim que houver conexão.</dd></div>
+      <div><dt>Backup</dt><dd>Um arquivo com uma cópia dos seus dados, para guardar ou levar para outro celular. Fica em <kbd>Configurações</kbd> › <kbd>Backup</kbd>.</dd></div>
+      <div><dt>Offline</dt><dd>Sem internet. O Lumen funciona normalmente offline.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="perguntas">
+  <div class="wrap narrow">
+    <h2>Perguntas frequentes</h2>
+
+    <details>
+      <summary>O Lumen é pago?</summary>
+      <div><p>Não. O Lumen é gratuito, não tem propaganda e não pede nenhum pagamento.</p></div>
+    </details>
+
+    <details>
+      <summary>Preciso de internet para usar?</summary>
+      <div><p>Só na primeira vez, para baixar o aplicativo e a Bíblia. Depois, ele funciona sem internet. Se você tiver conta, quando a internet voltar o app envia sozinho o que você fez.</p></div>
+    </details>
+
+    <details>
+      <summary>Qual Bíblia vem no Lumen? Tem a Almeida Revista e Corrigida?</summary>
+      <div>
+        <p>O Lumen vem com a <strong>Bíblia Livre</strong>, uma tradução em português baseada na tradução de João Ferreira de Almeida. Também é possível instalar a King James (inglês) e a Reina-Valera 1909 (espanhol).</p>
+        <p>A Almeida Revista e Corrigida (ARC) e outras traduções pertencem às editoras e só podem ser incluídas com autorização. Estamos pedindo essa autorização.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Preciso criar uma conta?</summary>
+      <div><p>Não. Sem conta, tudo fica guardado apenas no seu celular. Com conta, seus dados ficam guardados também na internet: se trocar ou perder o celular, basta entrar com a mesma conta no aparelho novo para recuperar tudo.</p></div>
+    </details>
+
+    <details>
+      <summary>A letra está pequena. Como aumento?</summary>
+      <div><p>Com um capítulo aberto, toque em <kbd>A+</kbd> no alto da tela quantas vezes quiser. Também dá para mudar em <kbd>Configurações</kbd> › <kbd>Leitura</kbd>.</p></div>
+    </details>
+
+    <details>
+      <summary>Esqueci de marcar uma leitura. Perdi a ofensiva?</summary>
+      <div><p>Talvez não. Se você tiver um escudo, ele protege aquele dia. E se você leu na Bíblia de papel, vá em <kbd>Bíblia</kbd> › <kbd>Li na Bíblia física / outra data</kbd> e marque os capítulos na data certa.</p></div>
+    </details>
+
+    <details>
+      <summary>Troquei de celular. Como levo meus dados?</summary>
+      <div>
+        <p><strong>Com conta:</strong> instale o Lumen no celular novo e entre com a mesma conta. Tudo volta sozinho.</p>
+        <p><strong>Sem conta:</strong> no celular antigo, vá em <kbd>Configurações</kbd> › <kbd>Exportar backup</kbd> e envie o arquivo para você mesmo (por e-mail ou WhatsApp). No celular novo, abra <kbd>Configurações</kbd> › <kbd>Importar backup</kbd> e escolha esse arquivo.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Usei pelo site. Meus dados podem sumir?</summary>
+      <div><p>No site, os dados ficam guardados no navegador. Se você limpar os dados do navegador, eles são apagados. Para não correr esse risco, crie uma conta ou faça backups de vez em quando.</p></div>
+    </details>
+
+    <details>
+      <summary>Posso receber um lembrete para ler a Bíblia?</summary>
+      <div><p>Sim, no aplicativo para Android. Em <kbd>Configurações</kbd>, ative o lembrete diário e escolha o horário. O aviso é feito pelo próprio celular, sem precisar de internet.</p></div>
+    </details>
+
+    <details>
+      <summary>O Lumen é da Congregação Cristã no Brasil?</summary>
+      <div><p>Não. O Lumen é um aplicativo independente, feito para ajudar na vida devocional. Ele não é um aplicativo oficial da Congregação Cristã no Brasil.</p></div>
+    </details>
+  </div>
+</section>
+
+<div class="wrap" style="text-align:center;margin-top:40px">
+  <a class="btn" href="../">Abrir o Lumen</a>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap narrow">
+    <h2>Traduções e créditos</h2>
+    <p><strong>Bíblia Livre (BLIVRE)</strong>, Copyright © 2018 Diego Santos, Mario Sérgio e Marco Teles. Atualizada a partir da tradução de 1819 de João Ferreira de Almeida. Licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt_BR">Creative Commons Atribuição 4.0</a>.</p>
+    <p><strong>King James Version</strong> (1769) e <strong>Reina-Valera 1909</strong>: domínio público.</p>
+    <p>Textos obtidos em <a href="https://ebible.org/">eBible.org</a>. As pessoas e os pedidos que aparecem nas imagens desta página são fictícios.</p>
+  </div>
+</footer>
+
+</body>
+</html>
