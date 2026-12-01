@@ -1,0 +1,63 @@
+# Publica o Web App (build/web) no Cloudflare Pages a cada push na main.
+#
+# Configuração única no GitHub (Settings → Secrets and variables → Actions):
+#   Secrets:   CLOUDFLARE_API_TOKEN   token com permissão "Cloudflare Pages: Edit"
+#              CLOUDFLARE_ACCOUNT_ID  ID da conta Cloudflare
+#              SUPABASE_URL           mesmos valores do supabase.json local
+#              SUPABASE_ANON_KEY
+#   Variable:  CLOUDFLARE_PROJECT_NAME  nome do projeto no Cloudflare Pages
+name: Deploy web (Cloudflare Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Um deploy por vez; um push novo cancela o anterior ainda em andamento.
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Testes
+        run: flutter test
+
+      - name: Chaves do Supabase (supabase.json não vai para o git)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Configure os secrets SUPABASE_URL e SUPABASE_ANON_KEY no GitHub."
+            exit 1
+          fi
+          jq -n --arg url "$SUPABASE_URL" --arg key "$SUPABASE_ANON_KEY" \
+            '{SUPABASE_URL: $url, SUPABASE_ANON_KEY: $key}' > supabase.json
+
+      - name: Build web
+        run: flutter build web --release --dart-define-from-file=supabase.json
+
+      - name: Publicar no Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy build/web --project-name=${{ vars.CLOUDFLARE_PROJECT_NAME }} --branch=main --commit-dirty=true
