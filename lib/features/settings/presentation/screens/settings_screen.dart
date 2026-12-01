@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/backup/backup_service.dart';
 import '../../../../core/constants/bible_constants.dart';
 import '../../../../core/database/app_database.dart';
+import '../../../../core/help/help_page.dart';
 import '../../../../core/providers/app_providers.dart';
 import '../../../../core/providers/database_providers.dart';
 import '../../../../core/router/app_router.dart';
@@ -285,6 +286,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       onPressed: _busy ? null : _import,
                     ),
                   ],
+                ),
+              ),
+              const SectionTitle('Ajuda'),
+              DuoCard(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                onTap: () => openHelpPage(context),
+                child: ListTile(
+                  leading: DuoIconBadge(icon: Icons.help_outline_rounded, tone: c.primary, size: 40),
+                  title: const Text('Sobre o Lumen e como usar', style: TextStyle(fontWeight: FontWeight.w800)),
+                  subtitle: const Text('Explicação de cada tela, passo a passo e perguntas frequentes'),
+                  trailing: const Icon(Icons.open_in_new_rounded),
                 ),
               ),
               const SizedBox(height: 8),
