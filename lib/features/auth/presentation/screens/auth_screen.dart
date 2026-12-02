@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/help/help_page.dart';
 import '../../../../core/theme/duo_colors.dart';
 import '../../../../core/widgets/duo_button.dart';
 import '../../../../core/widgets/duo_widgets.dart';
@@ -147,6 +148,38 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(color: c.textMuted, height: 1.4),
                 ),
+                if (!widget.linkMode) ...[
+                  const SizedBox(height: 20),
+                  // Destaque para quem chega sem saber o que é o app.
+                  DuoCard(
+                    color: c.gold.soft,
+                    borderColor: c.gold.shadow,
+                    onTap: () => openHelpPage(context),
+                    child: Row(
+                      children: [
+                        DuoIconBadge(icon: Icons.help_outline_rounded, tone: c.gold, size: 48),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Primeira vez aqui?',
+                                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Veja o que é o Lumen e como usar, passo a passo.',
+                                style: TextStyle(color: c.textMuted, height: 1.35),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.chevron_right_rounded, size: 28, color: c.gold.fill),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 if (_mode != _AuthMode.forgot) ...[
                   DuoButton(
